@@ -21,3 +21,6 @@ out/
 *.bak
 *.tmp
 *~.nib
+
+# Bootstrap 按需构建的依赖
+tools/bs-build/node_modules/

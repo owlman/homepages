@@ -9,14 +9,15 @@
 3. [内容维护](#内容维护)
 4. [关键设计约定](#关键设计约定)
 5. [关键文件说明](#关键文件说明)
-6. [社交图标顺序约定](#社交图标顺序约定)
-7. [易踩坑点](#易踩坑点)
-8. [数据获取小贴士](#数据获取小贴士)
-9. [主要重构历史](#主要重构历史)
-10. [评估工具](#评估工具)
-11. [博客同步工具](#博客同步工具)
-12. [字体子集化工具](#字体子集化工具)
-13. [已知限制](#已知限制)
+6. [Bootstrap 按需构建](#bootstrap-按需构建)
+7. [社交图标顺序约定](#社交图标顺序约定)
+8. [易踩坑点](#易踩坑点)
+9. [数据获取小贴士](#数据获取小贴士)
+10. [主要重构历史](#主要重构历史)
+11. [评估工具](#评估工具)
+12. [博客同步工具](#博客同步工具)
+13. [字体子集化工具](#字体子集化工具)
+14. [已知限制](#已知限制)
 
 ## 项目概览
 
@@ -67,9 +68,9 @@ MyHome/
 │   │                       # 兴趣图标（已弃用，未删除可作历史）
 │   └── js_guide.png       # 旧精选封面（已弃用）
 ├── vendor/
-│   ├── bootstrap/
+│   ├── bootstrap/         # 按需构建产物，源码在 tools/bs-build/
 │   │   ├── css/bootstrap.min.css
-│   │   └── js/bootstrap.bundle.min.js
+│   │   └── js/bootstrap.collapse.min.js
 │   └── fonts/
 │       ├── noto-serif-sc-400.woff2   # 子集化（tools/subset_font.py）
 │       └── noto-serif-sc-700.woff2
@@ -231,6 +232,40 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 - **只给可点击元素加 hover**：`.skill-tag`（专长标签）、`.interest-icon`（兴趣图标）都是静态展示，不要加 hover 变色 / 缩放，否则用户会以为能点
 - **移动端文章折叠**：`#posts-grid` 在 ≤767.98px 只显示前 5 篇（`posts-collapsed` 用 `:nth-child(n + 6)` 隐藏），`#postsMore` 按钮文案由 JS 注入为「展开其余 N 篇」，点击展开后按钮自行隐藏；桌面端按钮始终隐藏（`.posts-more-wrap` 默认 `display:none`）
 
+## Bootstrap 按需构建
+
+`vendor/bootstrap/` 里的两个文件不是官方 dist 原件，而是 `tools/bs-build/` 的按需构建产物：
+
+| 文件 | 内容 | 原 dist | 现在 |
+|---|---|---|---|
+| `css/bootstrap.min.css` | grid + containers + nav/navbar + type/reboot/helpers + 精简 utilities | 227.4 KB（gzip 30.3） | 83.7 KB（gzip 12.2） |
+| `js/bootstrap.collapse.min.js` | 只打包 collapse（移动端导航展开），tabs 由 `js/main.js` 自己实现 | 78.8 KB bundle（gzip 23.3） | 18.2 KB（gzip 6.1） |
+
+未引入：tables / forms / buttons / dropdown / modal / offcanvas / carousel / accordion / tooltip / popover / alert / badge / card / progress / list-group / breadcrumb / pagination / spinner / toast / placeholder 等。
+
+### 重建
+
+```bash
+cd tools/bs-build
+npm install          # 首次
+npm run build        # sass 编译 bs.scss + esbuild 打包 collapse
+```
+
+产物直接写到 `vendor/bootstrap/`，页面侧仍然零构建。
+
+### 新增样式类时
+
+- **新增 Bootstrap 工具类**（如 `text-muted`、`mt-5`、`border`）：先在 `tools/bs-build/bs.scss` 的 `$bs-keep-utilities` 里补上对应 utility 键（或放开某个组件 import），再 `npm run build`；
+- **新增交互组件**（如 modal、dropdown）：在 `tools/bs-build/bs-js.js` 里 `import` 对应模块，`bs.scss` 里 `@import` 对应组件样式，再重建；
+- `tools/check_bootstrap.py` 会拦住两类事故：源码用了未打包的类（静默失效）、`data-bs-toggle` 指向未打包组件。它已接入 `tools/check.sh`，带 `--rebuild-check` 时还会比对入库产物与源码哈希。
+
+### 约束
+
+- `tools/bs-build/node_modules/` 不入库（`.gitignore`）；
+- 官方 dist 原件备份在 `out/bs-orig/`（本地，未入库），需要回滚或对比时取用；
+- 裁剪后**没有** `.btn` 基类，按钮一律用 `css/style.css` 里的 `btn-accent` / `btn-outline-accent` / `btn-outline-surface`。
+
+
 ## 关键文件说明
 
 ### `index.htm`
@@ -245,7 +280,7 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
   - `<main>`：#about（简介+侧栏） / #works（作品） / #posts（文章） / #contact（联系）
   - `<button id="backToTop">`：回到顶部
   - `<footer>`：快速锚点 + 版权
-- `<script>`：bootstrap.bundle.min.js → main.js
+- `<script>`：bootstrap.collapse.min.js（按需构建）→ main.js
 
 ### `css/style.css`
 
@@ -391,6 +426,7 @@ foreach ($id in $ids) {
 | 2026-07 | `posts.schema.json` 新增 `summary` 可选字段；`fetch_posts.py` 新增 `--summary` 摘要抓取 |
 | 2026-07 | 新增 `tools/build_feed.py` 从 posts.json 生成 Atom feed（`feed.xml`） |
 | 2026-12 | 第八轮：深色模式 Hero 提亮（`#1b1f25 → #262b34`，导航同色）并加 1px 内阴影高光，解决首屏与正文糊成一片；移动端近期文章只展示 5 篇 + 「展开其余 N 篇」；侧栏「常去社区」chevron 换外链箭头；「联系我：」去冒号；Hero 第三项统计改「20 / 年从业」与其他两项结构一致；移除 `.skill-tag`/`.interest-icon` 的 hover 反馈；文章标题「系列名：主题」拆成 chip + 主题 |
+| 2026-12 | Bootstrap 按需构建：`tools/bs-build`（sass + esbuild）只打包 grid / nav / navbar / collapse 与用到的工具类，CSS 227.4→83.7 KB（gzip 30.3→12.2）、JS 78.8→18.2 KB（gzip 23.3→6.1），四视图逐像素零差异；配套 `tools/check_bootstrap.py` 拦截未打包类与 `data-bs-toggle` 指向缺失组件 |
 
 ## 评估工具
 
