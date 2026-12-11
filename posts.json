@@ -1,5 +1,15 @@
 [
   {
+    "title": "AI 学习笔记：基于现有项目的重构实验",
+    "url": "https://www.cnblogs.com/owlman/p/23881144",
+    "date": "2026-12-05"
+  },
+  {
+    "title": "AI 学习笔记：Transformer 架构详解",
+    "url": "https://www.cnblogs.com/owlman/p/23628518",
+    "date": "2026-11-11"
+  },
+  {
     "title": "NeoVim 使用笔记",
     "url": "https://www.cnblogs.com/owlman/p/23077541",
     "date": "2026-09-22"
@@ -38,15 +48,5 @@
     "title": "AI 学习笔记：研究方法的演变",
     "url": "https://www.cnblogs.com/owlman/p/21003594",
     "date": "2026-07-01"
-  },
-  {
-    "title": "AI 学习笔记：Agent 的应用演示",
-    "url": "https://www.cnblogs.com/owlman/p/20159722",
-    "date": "2026-05-25"
-  },
-  {
-    "title": "AI 学习笔记：补充 Hermes Agent",
-    "url": "https://www.cnblogs.com/owlman/p/20033069",
-    "date": "2026-05-13"
   }
 ]
