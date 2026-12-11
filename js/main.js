@@ -195,10 +195,8 @@
 	}
 
 	function renderSocial() {
-		var containers = [
-			document.getElementById("hero-social"),
-			document.getElementById("contact-social"),
-		].filter(Boolean);
+		// 社交入口唯一化：图标条只保留在首屏 Hero，侧栅与联系区用文字链接
+		var containers = [document.getElementById("hero-social")].filter(Boolean);
 		if (containers.length === 0) {
 			return;
 		}
