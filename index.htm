@@ -4,10 +4,29 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-		<!-- 标记 JS 可用：滚动入场动画仅在 JS 生效时才隐藏初始内容，
-		     避免脚本失败 / 打印 / 爬虫渲染时整块内容不可见 -->
+		<!-- 首屏前定主题：避免深浅色闪烁
+		     1) 标记 JS 可用：滚动入场动画仅在 JS 生效时才隐藏初始内容，
+		        避免脚本失败 / 打印 / 爬虫渲染时整块内容不可见
+		     2) 主题优先级：localStorage 手动选择 > 系统 prefers-color-scheme > 深色 -->
 		<script>
-			document.documentElement.classList.add("js");
+			(function () {
+				var d = document.documentElement;
+				d.classList.add("js");
+				var stored = null;
+				try {
+					stored = localStorage.getItem("owlman-theme");
+				} catch (e) {
+					/* 隐私模式下 localStorage 可能不可用 */
+				}
+				var theme =
+					stored === "light" || stored === "dark"
+						? stored
+						: window.matchMedia &&
+							  window.matchMedia("(prefers-color-scheme: light)").matches
+							? "light"
+							: "dark";
+				d.setAttribute("data-bs-theme", theme);
+			})();
 		</script>
 
 		<!-- SEO -->
@@ -15,12 +34,12 @@
 		<meta
 			name="description"
 			content="凌杰（网名 owlman）的个人主页——技术作家、译者与 AI Agent 实践者，《JavaScript 全栈开发》《OpenClaw 快速上手》作者。"
-		/>
+			/>
 		<meta name="author" content="凌杰 (owlman)" />
 		<meta
 			name="keywords"
 			content="凌杰,owlman,技术作家,技术翻译,AI Agent,OpenClaw,JavaScript 全栈开发,前端三部曲"
-		/>
+			/>
 		<meta name="theme-color" content="#15171a" />
 		<link rel="canonical" href="https://www.owlman.cn/" />
 		<link rel="alternate" type="application/rss+xml" title="凌杰的文章 RSS" href="/feed.xml" />
@@ -32,11 +51,11 @@
 		<meta
 			property="og:description"
 			content="技术作家、译者与 AI Agent 实践者，《JavaScript 全栈开发》《OpenClaw 快速上手》作者。"
-		/>
+			/>
 		<meta property="og:url" content="https://www.owlman.cn/" />
 		<meta property="og:image" content="https://www.owlman.cn/img/og-image.png" />
-			<meta property="og:image:width" content="1200" />
-			<meta property="og:image:height" content="630" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
 		<meta property="og:locale" content="zh_CN" />
 
 		<!-- Twitter Card -->
@@ -45,7 +64,7 @@
 		<meta
 			name="twitter:description"
 			content="技术作家、译者、AI Agent 实践者，已出版 15 部技术书籍。"
-		/>
+			/>
 		<meta name="twitter:image" content="https://www.owlman.cn/img/og-image.png" />
 
 		<link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
@@ -64,14 +83,14 @@
 			as="font"
 			type="font/woff2"
 			crossorigin="anonymous"
-		/>
+			/>
 		<link
 			rel="preload"
 			href="vendor/fonts/noto-serif-sc-700.woff2"
 			as="font"
 			type="font/woff2"
 			crossorigin="anonymous"
-		/>
+			/>
 
 		<!-- 结构化数据 (JSON-LD) -->
 		<script type="application/ld+json">
@@ -165,6 +184,9 @@
 			<symbol id="i-weibo" viewBox="0 0 24 24">
 				<path d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.737 5.439l-.002.004zM9.05 17.219c-.384.616-1.208.884-1.829.602-.612-.279-.793-.991-.406-1.593.379-.595 1.176-.861 1.793-.601.622.263.82.972.442 1.592zm1.27-1.627c-.141.237-.449.353-.689.253-.236-.09-.313-.361-.177-.586.138-.227.436-.346.672-.24.239.09.315.36.18.601l.014-.028zm.176-2.719c-1.893-.493-4.033.45-4.857 2.118-.836 1.704-.026 3.591 1.886 4.21 1.983.64 4.318-.341 5.132-2.179.8-1.793-.201-3.642-2.161-4.149zm7.563-1.224c-.346-.105-.57-.18-.405-.615.375-.977.42-1.804 0-2.404-.781-1.112-2.915-1.053-5.364-.03 0 0-.766.331-.571-.271.376-1.217.315-2.224-.27-2.809-1.338-1.337-4.869.045-7.888 3.08C1.309 10.87 0 13.273 0 15.348c0 3.981 5.099 6.395 10.086 6.395 6.536 0 10.888-3.801 10.888-6.82 0-1.822-1.547-2.854-2.915-3.284v.01zm1.908-5.092c-.766-.856-1.908-1.187-2.96-.962-.436.09-.706.511-.616.932.09.42.511.691.932.602.511-.105 1.067.044 1.442.465.376.421.466.977.316 1.473-.136.406.089.856.51.992.405.119.857-.105.992-.512.33-1.021.12-2.178-.646-3.035l.03.045zm2.418-2.195c-1.576-1.757-3.905-2.419-6.054-1.968-.496.104-.812.587-.706 1.081.104.496.586.813 1.082.707 1.532-.331 3.185.15 4.296 1.383 1.112 1.246 1.429 2.943.947 4.416-.165.48.106 1.007.586 1.157.479.165.991-.104 1.157-.586.675-2.088.241-4.478-1.338-6.235l.03.045z" />
 			</symbol>
+			<symbol id="i-rss" viewBox="0 0 24 24">
+				<path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20A2.18 2.18 0 0 1 4 17.82 2.18 2.18 0 0 1 6.18 15.64zM4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27V4.44zm0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93V10.1z" />
+			</symbol>
 			<symbol id="i-moon" viewBox="0 0 16 16">
 				<path d="M6 .278a.768.768 0 0 1 .08.858 7.208 7.208 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277.527 0 1.04-.055 1.533-.16a.787.787 0 0 1 .81.316.733.733 0 0 1-.031.893A8.349 8.349 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.752.752 0 0 1 6 .278" />
 			</symbol>
@@ -209,7 +231,7 @@
 							id="themeToggle"
 							aria-label="切换深色模式"
 							title="切换深色 / 浅色模式"
-						>
+							>
 							<svg class="brand-icon icon-moon" aria-hidden="true"><use href="#i-moon" /></svg>
 							<svg class="brand-icon icon-sun" aria-hidden="true"><use href="#i-sun" /></svg>
 						</button>
@@ -221,7 +243,7 @@
 							aria-controls="mainNav"
 							aria-expanded="false"
 							aria-label="切换导航"
-						>
+							>
 							<span class="navbar-toggler-icon"></span>
 						</button>
 					</div>
@@ -263,10 +285,10 @@
 				<div class="row g-4">
 					<div class="col-lg-4">
 						<div class="sidebar-card p-4">
-																	<p class="sidebar-quote">用文字传递技术的力量</p>
-																<ul class="info-list mb-4">
+							<p class="sidebar-quote">用文字传递技术的力量</p>
+							<ul class="info-list mb-4">
 								<li><span class="info-label">网名</span>owlman</li>
-                                <li><span class="info-label">籍贯</span>浙江杭州</li>
+								<li><span class="info-label">籍贯</span>浙江杭州</li>
 								<li><span class="info-label">专业</span>计算机科学</li>
 								<li><span class="info-label">职业</span>技术作家兼翻译</li>
 							</ul>
@@ -283,11 +305,11 @@
 
 							<h4 class="sub-heading mt-0">网际存在</h4>
 							<ul class="side-nav mb-3">
-                                <li>
-                                    <a target="_blank" rel="noopener noreferrer" href="https://weibo.com/owlman">
-                                        <svg class="nav-icon" aria-hidden="true"><use href="#i-weibo" /></svg>微博：日常分享
-                                    </a>
-                                </li>
+								<li>
+									<a target="_blank" rel="noopener noreferrer" href="https://weibo.com/owlman">
+										<svg class="nav-icon" aria-hidden="true"><use href="#i-weibo" /></svg>微博：日常分享
+									</a>
+								</li>
 								<li>
 									<a target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman">
 										<svg class="nav-icon" aria-hidden="true"><use href="#i-blog" /></svg>博客：技术文章
@@ -319,9 +341,9 @@
 								<li><a target="_blank" rel="noopener noreferrer" href="https://www.epubit.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>异步社区</a></li>
 								<li><a target="_blank" rel="noopener noreferrer" href="https://www.bilibili.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>哔哩哔哩</a></li>
 								<li><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>YouTube</a></li>
-																														<li><a target="_blank" rel="noopener noreferrer" href="https://www.csdn.net/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>CSDN</a></li>
-																														<li><a target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>博客园</a></li>
-                                <li><a target="_blank" rel="noopener noreferrer" href="https://www.zhihu.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>知乎</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.csdn.net/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>CSDN</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>博客园</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.zhihu.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>知乎</a></li>
 							</ul>
 							<h4 class="sub-heading">分享本页</h4>
 							<ul class="side-nav">
@@ -346,18 +368,18 @@
 							</p>
 
 							<p>主要代表作包括：以《JavaScript 全栈开发》、《Vue.js 全平台前端实战》、《Node.js 后端全程实战》构成"前端三部曲"体系，覆盖浏览器端到服务端的完整技术栈。以及 2026 年出版《OpenClaw 快速上手》，将 AI Agent 领域的实践经验系统化输出。</p>
-															
-																<h3 class="sub-heading">当前关注</h3>
-																<p>AI Agent 架构设计与产品化实践，探索从用 AI 到训 AI 的协作范式转变。</p>
-															
-																<h3 class="sub-heading">专长领域</h3>
+
+							<h3 class="sub-heading">当前关注</h3>
+							<p>AI Agent 架构设计与产品化实践，探索从用 AI 到训 AI 的协作范式转变。</p>
+
+							<h3 class="sub-heading">专长领域</h3>
 							<div class="skill-tags">
 								<span class="skill-tag">技术写作</span>
 								<span class="skill-tag">技术翻译</span>
 								<span class="skill-tag">结构分析与框架构建</span>
 								<span class="skill-tag">AI Agent 架构</span>
 								<span class="skill-tag">Web 全栈开发</span>
-																	<span class="skill-tag">产品交付</span>
+								<span class="skill-tag">产品交付</span>
 							</div>
 
 							<h3 class="sub-heading">曾获荣誉</h3>
@@ -389,7 +411,7 @@
 								role="tab"
 								aria-controls="tab-original"
 								aria-selected="true"
-							>
+								>
 								原创作品<span class="count-badge" id="count-original">5</span>
 							</button>
 						</li>
@@ -402,7 +424,7 @@
 								role="tab"
 								aria-controls="tab-translation"
 								aria-selected="false"
-							>
+								>
 								翻译作品<span class="count-badge" id="count-translation">10</span>
 							</button>
 						</li>
@@ -411,21 +433,21 @@
 					<div class="tab-content pt-3">
 						<div class="tab-pane fade show active" id="tab-original" role="tabpanel" aria-labelledby="tab-original-btn">
 							<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3" id="tab-original-grid">
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								</div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+							</div>
 						</div>
 						<div class="tab-pane fade" id="tab-translation" role="tabpanel" aria-labelledby="tab-translation-btn">
 							<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3" id="tab-translation-grid">
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-									<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								</div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+							</div>
 						</div>
 					</div>
 					<noscript>
@@ -445,11 +467,11 @@
 				<article class="content-card">
 					<h2 class="content-heading">近期文章</h2>
 					<div class="row row-cols-1 row-cols-md-2 g-3" id="posts-grid">
-							<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
-							<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
-							<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
-							<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
-						</div>
+						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
+						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
+						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
+						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
+					</div>
 					<noscript>
 						<p class="text-center mt-3 mb-0">
 							文章列表需要启用 JavaScript。你也可以直接访问
@@ -471,19 +493,19 @@
 						如果您有任何问题或建议，或者想和我交流，请随时通过以下方式联系我。
 					</p>
 					<div class="contact-emails">
-							<div class="contact-email-row">
-								<svg class="brand-icon" aria-hidden="true"><use href="#i-qqmail" /></svg>
-								<a href="mailto:owl2008@qq.com">owl2008@qq.com</a>
-								<span class="contact-tag">国内</span>
-							</div>
-							<div class="contact-email-row">
-								<svg class="brand-icon" aria-hidden="true"><use href="#i-gmail" /></svg>
-								<a href="mailto:jie.owl2008@gmail.com">jie.owl2008@gmail.com</a>
-								<span class="contact-tag">国际</span>
-							</div>
+						<div class="contact-email-row">
+							<svg class="brand-icon" aria-hidden="true"><use href="#i-qqmail" /></svg>
+							<a href="mailto:owl2008@qq.com">owl2008@qq.com</a>
+							<span class="contact-tag">国内</span>
 						</div>
+						<div class="contact-email-row">
+							<svg class="brand-icon" aria-hidden="true"><use href="#i-gmail" /></svg>
+							<a href="mailto:jie.owl2008@gmail.com">jie.owl2008@gmail.com</a>
+							<span class="contact-tag">国际</span>
+						</div>
+					</div>
 					<p class="contact-note">也可以在首屏的社交图标或侧栏「网际存在」中找到我。</p>
-												</article>
+				</article>
 			</section>
 		</main>
 
@@ -500,6 +522,7 @@
 					<li><a href="#works">作品</a></li>
 					<li><a href="#posts">文章</a></li>
 					<li><a href="#contact">联系</a></li>
+					<li><a href="/feed.xml" type="application/rss+xml">RSS</a></li>
 				</ul>
 				<p class="mb-0 small">&copy; 2019-<span id="year"><script>document.write(new Date().getFullYear())</script></span> owlman.cn　·　本站基于 Bootstrap 5 构建</p>
 			</div>

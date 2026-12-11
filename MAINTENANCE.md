@@ -195,6 +195,13 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 
 `style.css` 的 `:root` 定义浅色变量；`[data-bs-theme="dark"]` 覆写深色。**深色为默认**（首次访问即深色），用户切换后会存 localStorage。
 
+主题优先级（`index.htm` 首屏内联脚本 + `js/main.js` 共同实现）：
+1. localStorage `owlman-theme`（用户手动选择，优先级最高）
+2. 系统 `prefers-color-scheme`（light / dark）
+3. 兜底：深色
+
+系统主题为浅色时首屏即为浅色；用户未手动切换时，系统主题变化会实时跟随（`matchMedia` 的 `change` 事件）。首屏内联脚本在 CSS 之前设置 `data-bs-theme`，避免深浅色闪烁。
+
 主要变量：
 - `--tw-bg` / `--tw-surface`：背景
 - `--tw-text` / `--tw-muted`：正文 / 弱化
@@ -214,7 +221,7 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 
 - **入场动画**：`section` 滚动到视口时渐入（IntersectionObserver）
 - **Hero 入场**：元素依次上滑（CSS `@keyframes`，0.1s/0.2s/.../0.6s 错峰）
-- **主题切换**：CSS `transition` 0.4s 颜色过渡
+- **主题切换**：CSS `transition` 0.4s 颜色过渡；默认跟随系统，用户手动切换后以用户选择为准
 - **滚动**：CSS `scroll-behavior: smooth`，section 有 `scroll-margin-top: 70px` 防 sticky 导航遮挡
 - **阅读进度条**：顶部 3px 渐变细线（`#readingProgress`）
 - **回到顶部**：滚动 > 400px 时显示
@@ -225,6 +232,7 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 ### `index.htm`
 
 - `<head>`：SEO meta、OG、Twitter Card、JSON-LD（Person + 15 Books）、preconnect、Bootstrap CSS、Google Fonts、style.css
+  - 首屏内联脚本：加 `js` class + 按「localStorage > prefers-color-scheme > 深色」设置 `data-bs-theme`（避免闪烁）
 - `<body>` 开头：阅读进度条 `<div id="readingProgress">`
 - SVG sprite：所有图标内联（`<symbol id="i-xxx">`），通过 `<use href="#i-xxx">` 引用
 - 主体结构：
@@ -244,7 +252,8 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 ### `js/main.js`
 
 IIFE 形式，关键函数：
-- `getPreferredTheme()`：返回 "dark" 为默认（除非 localStorage 有）
+- `getPreferredTheme()`：返回 localStorage 中的手动选择，否则跟随系统 `prefers-color-scheme`，兜底深色
+- `systemTheme()`：读取系统深浅色偏好
 - `applyTheme()`：切换 `data-bs-theme`
 - `loadBooks()` / `loadPosts()`：fetch JSON + 渲染
 - `updateJsonLd(books)`：从 `books.json` 动态覆盖 JSON-LD Book 实体（消除 HTML 硬编码双源）
@@ -270,8 +279,11 @@ IIFE 形式，关键函数：
 5. 豆瓣
 6. X (Twitter)
 7. Facebook
+8. RSS 订阅（指向站内 `/feed.xml`，`"external": false`，不加 target="_blank"）
 
 Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立展示）。
+
+> RSS 另有一处文字入口：页脚快速导航「RSS」链接（`<a href="/feed.xml" type="application/rss+xml">`），同时 `<head>` 里有 `<link rel="alternate" type="application/rss+xml">`，供阅读器自动发现。
 
 新增条目：到 simple-icons CDN 下载对应 `.svg`，提取 `<path d="...">` 内联为 `<symbol id="i-xxx">`，再在 `data/social-links.json` 加一项（id 必须与 symbol 一致）。
 
@@ -280,13 +292,14 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 1. **豆瓣图床防盗链**：**不可** 直接在 `<img src="https://img.doubanio.com/...">` 外链，403。必须下载到本地 `img/books/`。
 2. **微信公众号/微博链接**：`target="_blank"` 必加 `rel="noopener noreferrer"`。
 3. **头像/favicon**：源文件是 `me.png`，favicon 系列（16/32/180/192/512）必须**用 Pillow 从 me.png 重新生成**，否则浏览器标签页与实际头像不一致。
-4. **深色模式默认**：用户首次访问就是深色，主题切换会存 localStorage。如需重置，清除 localStorage 即可。
+4. **深色模式默认**：主题优先级为「localStorage 手动选择 > 系统 prefers-color-scheme > 深色」。首次访问若系统为浅色则直接浅色；用户手动切换后以手动选择为准（localStorage key：`owlman-theme`）。如需重置，清除 localStorage 即可。
 5. **GitHub Pages 部署**：gh-pages 分支，push 后自动部署。
 6. **CNAME 文件**：保持不变（`www.owlman.cn`），删除会导致域名失效。
 7. **本地测试 CSS 修改**：浏览器可能缓存旧 CSS，刷新时**加查询参数**（如 `index.htm?v=2`）强制重新加载，避免看到陈旧版本误导。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
 9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`）；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。
 10. **`tools/check.sh` 静默跳过 schema 校验**：未安装 `jsonschema` 时，`books.json` / `posts.json` / `data/social-links.json` 三项 schema 校验会被 `[SKIP]` 跳过，不报错但也不校验。新工作区先 `pip install -r requirements-dev.txt` 再跑 `check.sh` 才能完整生效。
+11. **`index.htm` 缩进规范**：全文统一 **tab 缩进**；属性续行比标签首行多一级；`<script>` / `<style>` / HTML 注释块内部原样保留。改动 HTML 结构后可用 `python tools/reindent_html.py index.htm --verify` 统一排版（重排后自动比对重排前后的 DOM，不等价则回滚；脚本幂等，已规范时直接跳过）。
 
 ## 数据获取小贴士
 
@@ -355,6 +368,7 @@ foreach ($id in $ids) {
 | 2026-07 | 引入 `tools/build_jsonld.py` 从 books.json 生成 JSON-LD Books 列表（消除 15 本书的双源 drift），`check.sh` 加校验 |
 | 2026-12 | 同步博客园最新 10 篇（2026-07-01 ~ 2026-12-05）；新增 `tools/sync_jsonld_posts.py` 同步 `index.htm` 的 JSON-LD `BlogPosting` 列表（合并历史条目、按 URL 去重） |
 | 2026-12 | P1 批次：文章卡片加摘要（`fetch_posts.py --summary` + 摘要清洗）、社交入口唯一化（图标只在 Hero）、清理 `.book-cover`/`.shop-badge`/`.book-desc`/`.contact-social` 等死 CSS、Hero 首屏压缩、代表作封面填满列宽 |
+| 2026-12 | P2 批次：主题跟随系统深浅色（localStorage > prefers-color-scheme > 深色，首屏内联脚本防闪烁）、RSS 订阅入口（Hero 图标 + 页脚链接）、`index.htm` 全量缩进整理（统一 tab，DOM 等价校验） |
 | 2026-12 | 首页可用性修复：`.reveal` 默认可见（仅 `.js` 环境隐藏）、新增 `@media print` 打印样式（白底、隐藏导航/骨架屏、展开入场动画）、分享链接改为运行时注入当前 URL（twitter.com → x.com）、Hero 统计条改竖线分隔与三列网格、移动端侧栏资料改两列栅格并保留「分享本页」入口 |
 | 2026-07 | 字体本地化：Noto Serif SC 子集化到 633 CJK + 52 Latin 字符，woff2 存放 `vendor/fonts/`，告别 Google Fonts CDN |
 | 2026-07 | 修复 HTML skill-tag 与 JSON-LD knowsAbout 字面不一致（`AI / Agent` → `AI 与 Agent`） |
