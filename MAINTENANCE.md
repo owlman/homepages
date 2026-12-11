@@ -347,6 +347,7 @@ foreach ($id in $ids) {
 | 2026-07 | 引入 `tools/build_sitemap.py` 从 books/posts 合成 sitemap.xml（26 URL），`play_owlman.py` 内建一致性校验 |
 | 2026-07 | 引入 `tools/build_jsonld.py` 从 books.json 生成 JSON-LD Books 列表（消除 15 本书的双源 drift），`check.sh` 加校验 |
 | 2026-12 | 同步博客园最新 10 篇（2026-07-01 ~ 2026-12-05）；新增 `tools/sync_jsonld_posts.py` 同步 `index.htm` 的 JSON-LD `BlogPosting` 列表（合并历史条目、按 URL 去重） |
+| 2026-12 | 首页可用性修复：`.reveal` 默认可见（仅 `.js` 环境隐藏）、新增 `@media print` 打印样式（白底、隐藏导航/骨架屏、展开入场动画）、分享链接改为运行时注入当前 URL（twitter.com → x.com）、Hero 统计条改竖线分隔与三列网格、移动端侧栏资料改两列栅格并保留「分享本页」入口 |
 | 2026-07 | 字体本地化：Noto Serif SC 子集化到 633 CJK + 52 Latin 字符，woff2 存放 `vendor/fonts/`，告别 Google Fonts CDN |
 | 2026-07 | 修复 HTML skill-tag 与 JSON-LD knowsAbout 字面不一致（`AI / Agent` → `AI 与 Agent`） |
 | 2026-07 | 视觉改善：Hero 渐变分离 / 骨架屏 / 跳过链接 / 统计数字强化 / Tab 过渡 / 字体预加载 / 侧边栏图标 / 完善 reduced-motion |

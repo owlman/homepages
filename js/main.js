@@ -18,6 +18,9 @@
 
 	applyTheme(getPreferredTheme());
 
+	// 标记 JS 可用：滚动入场动画仅在此时隐藏初始内容（与 head 内联脚本双保险）
+	html.classList.add("js");
+
 	document.addEventListener("DOMContentLoaded", function () {
 		var toggle = document.getElementById("themeToggle");
 		if (toggle) {
@@ -37,6 +40,7 @@
 		loadBooks();
 		loadPosts();
 		renderSocial();
+		initShareLinks();
 		initReveal();
 		initBackToTop();
 		initReadingProgress();
@@ -335,6 +339,24 @@
 		);
 		sections.forEach(function (pair) {
 			observer.observe(pair.section);
+		});
+	}
+
+	/* ---------- 分享链接：运行时写入当前页面地址与标题 ---------- */
+	function initShareLinks() {
+		var links = document.querySelectorAll("[data-share]");
+		if (!links.length) {
+			return;
+		}
+		var url = encodeURIComponent(window.location.href);
+		var title = encodeURIComponent(document.title);
+		links.forEach(function (el) {
+			var href = el.getAttribute("href") || "";
+			href = href.replace(/([?&]url=)[^&]*/, "$1" + url);
+			if (el.getAttribute("data-share") === "weibo") {
+				href = href.replace(/([?&]title=)[^&]*/, "$1" + title);
+			}
+			el.setAttribute("href", href);
 		});
 	}
 

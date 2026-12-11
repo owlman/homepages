@@ -441,25 +441,31 @@ html {
         line-height: 1.85;
     }
 
-    /* 移动端侧边栏压缩 */
+    /* 移动端侧边栏压缩：保留「分享本页」入口，其余小节照旧 */
     .sidebar-card {
         padding: 1rem !important;
     }
 
-    .sidebar-card .sub-heading:last-of-type,
-    .sidebar-card .side-nav:last-of-type {
-        display: none;
+    .info-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.4rem 1rem;
     }
 
     .info-list li {
-        display: inline;
-        margin-right: 0.8rem;
+        display: flex;
+        align-items: baseline;
+        gap: 0.4rem;
+        margin-right: 0;
     }
 
     .info-list .info-label {
         min-width: auto;
-        margin-right: 0.2rem;
+        margin-right: 0;
+        flex: 0 0 2.6em;
     }
+
+    /* Hero 统计数字：窄屏收紧字号（排列方式见文件末尾的窄屏断点） */
 }
 
 /* ==========================================================
@@ -649,7 +655,6 @@ html {
 /* ---------- 统计数字行 ---------- */
 .hero-stats {
     display: flex;
-    gap: 1.5rem;
     justify-content: center;
     flex-wrap: wrap;
     margin-bottom: 1.5rem;
@@ -660,15 +665,30 @@ html {
 
 .hero-stat {
     text-align: center;
+    padding: 0 2.25rem;
+    position: relative;
+}
+
+/* 竖线分隔（第一项不加） */
+.hero-stat + .hero-stat::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 22%;
+    bottom: 22%;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.18);
 }
 
 .hero-stat-num {
     display: block;
-    font-family: var(--font-mono);
-    font-size: clamp(1.8rem, 4vw, 2.3rem);
+    font-family: var(--font-serif);
+    font-size: clamp(1.7rem, 3.6vw, 2.2rem);
     font-weight: 700;
     color: var(--tw-accent-light);
-    line-height: 1.2;
+    line-height: 1.25;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
 }
 
 .hero-stat-label {
@@ -987,10 +1007,17 @@ html {
 }
 
 /* ---------- 滚动进入动画 ---------- */
+/* 默认可见：只有确认 JS 可用（html.js）时才隐藏初始状态，
+   避免脚本失败 / 打印 / 爬虫渲染时内容整块不可见 */
 .reveal {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.js .reveal {
     opacity: 0;
     transform: translateY(24px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
 }
 
 .reveal.is-visible {
@@ -1112,4 +1139,158 @@ input:focus-visible {
 
 .skeleton-post-line:last-child {
     width: 50%;
+}
+
+/* ==========================================================
+   打印样式：去深色背景、隐去交互元素、展开入场动画
+   ========================================================== */
+@media print {
+    .navbar,
+    .back-to-top,
+    .reading-progress,
+    .skip-link,
+    .hero-social,
+    .hero-cta,
+    .works-tabs {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+        color: #000 !important;
+        line-height: 1.6;
+    }
+
+    .hero {
+        background: #fff !important;
+        color: #000 !important;
+        padding: 1rem 0 !important;
+        animation: none !important;
+    }
+
+    .hero::before {
+        display: none !important;
+    }
+
+    /* Hero 内的入场动画必须停止：animation-fill-mode:both 会把元素定格在 opacity:0 的首帧 */
+    .hero,
+    .hero * {
+        animation: none !important;
+        opacity: 1 !important;
+    }
+
+    .hero-name,
+    .hero-tagline,
+    .hero-stat-num {
+        color: #000 !important;
+    }
+
+    .hero-stat-label {
+        color: #555 !important;
+    }
+
+    .hero-stat + .hero-stat::before {
+        background: #bbb !important;
+    }
+
+    .content-card,
+    .sidebar-card,
+    .post-card,
+    .book-thumb {
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+
+    .content-card p,
+    .post-card-summary,
+    .book-thumb-title,
+    .timeline li {
+        color: #000 !important;
+    }
+
+    .content-heading,
+    .sub-heading,
+    .hero-name {
+        color: #000 !important;
+    }
+
+    .skill-tag {
+        background: #fff !important;
+        color: #000 !important;
+        border: 1px solid #999 !important;
+    }
+
+    /* 骨架屏与页脚在打印时不适合保留深色块 */
+    .skeleton-post,
+    .skeleton-post-line,
+    .skeleton-book,
+    .skeleton-book-title {
+        display: none !important;
+    }
+
+    .book-cover {
+        background: #fff !important;
+        border: 1px solid #ddd !important;
+    }
+
+    .footer {
+        background: #fff !important;
+        color: #000 !important;
+        border-top: 1px solid #ddd !important;
+    }
+
+    .footer a,
+    .footer-nav a {
+        color: #000 !important;
+    }
+
+    /* 入场动画必须展开，否则打印出来是空白 */
+    .reveal,
+    .js .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .section {
+        padding: 1rem 0 !important;
+    }
+
+    .section,
+    .content-card,
+    .post-card,
+    .sidebar-card {
+        break-inside: avoid;
+    }
+}
+
+/* ============================================================
+   窄屏 Hero 统计（置于文件末尾，确保覆盖前面的基础规则）
+   ============================================================ */
+@media (max-width: 991.98px) {
+    .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .hero-stat {
+        padding: 0;
+    }
+
+    .hero-stat + .hero-stat::before {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .hero-stat-num {
+        font-size: clamp(1.3rem, 6.4vw, 1.7rem);
+    }
+
+    .hero-stat-label {
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+    }
 }
