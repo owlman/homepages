@@ -6,9 +6,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222222?logo=githubpages)](https://www.owlman.cn/)
 [![Tech](https://img.shields.io/badge/stack-HTML%20%2B%20CSS%20%2B%20JS-orange)](#技术栈)
-[![No build step](https://img.shields.io/badge/build-none-success)](#快速开始)
+[![No page build](https://img.shields.io/badge/page%20build-none-success)](#快速开始)
 
-> 最后更新：2026-12-11
+> 最后更新：2026-12-11（第八轮设计优化 + Bootstrap 按需构建）
 
 ## 预览
 
@@ -19,10 +19,12 @@
 ## 特色
 
 - **文人风格**：标题用 Noto Serif SC 衬线字体、正文用黑体，强调"书卷气"
-- **深色模式为默认**：首次访问即深色，可切换主题并写入本地存储
-- **响应式布局**：桌面端主-侧栏，移动端单列；近期文章在手机上只列 5 篇，其余点「展开其余 N 篇」
+- **深色模式为默认**：首次访问即深色，可切换主题并写入本地存储；深色下 Hero 与内容区以分隔线分层，不用纯色块拼接
+- **响应式布局**：桌面端主-侧栏，移动端单列；近期文章在手机上只列 5 篇，其余点「展开其余 N 篇」（按钮带 `aria-expanded` 状态）
+- **文章卡整卡可点**：卡片本身是链接，hover 时抬升，右侧「阅读全文 →」只是视觉提示；标题里的「系列名：主题」会把系列名拆成独立的 chip 标签
+- **外链有出站提示**：侧栏「网络存在 / 常去社区」的每条外链带 ↗ 图标，统一 `target="_blank"` + `rel="noopener noreferrer"`
 - **完整 SEO**：OG / Twitter Card / JSON-LD（1 Person + 15 Books + BlogPosting）
-- **零构建步骤**：纯静态 HTML + CSS + 原生 JavaScript，没有 webpack / vite / 构建工具链
+- **页面零构建**：纯静态 HTML + CSS + 原生 JavaScript，没有 webpack / vite 流水线（仅维护 Bootstrap 裁剪时需要 node，见下）
 - **离线可运行**：Bootstrap、字体、图标全部本地化，无任何外部 CDN 依赖
 - **PWA 支持**：`site.webmanifest` + 多尺寸 favicon / apple-touch-icon
 - **博客一键同步**：`python tools/fetch_posts.py` 从博客园首页抓取文章列表
@@ -30,7 +32,7 @@
 ## 技术栈
 
 - **HTML5 + CSS3 + 原生 JavaScript**（无构建步骤）
-- **Bootstrap 5.3.3**（本地化到 `vendor/bootstrap/`，按需构建：只含 grid / nav / navbar 与实际用到的工具类，CSS 227 KB → 84 KB，JS 79 KB → 18 KB）
+- **Bootstrap 5.3.3**（本地化到 `vendor/bootstrap/`，**按需构建**：只含 grid / nav / navbar / collapse 与白名单工具类——CSS 227.4 → 83.7 KB（gzip 30.3 → 12.2），JS 78.8 → 18.2 KB（gzip 23.3 → 6.1）；源码在 `tools/bs-build/`）
 - **Noto Serif SC** 衬线字体（子集化本地 woff2，覆盖 633 个 CJK + 52 个 Latin 字符，存于 `vendor/fonts/`）
 - **内联 SVG sprite**（无图标字体）
 - **GitHub Pages** + `CNAME` 自定义域名 `www.owlman.cn`
@@ -47,6 +49,7 @@ homepages/
 ├── site.webmanifest       # PWA 配置
 ├── robots.txt
 ├── CNAME                  # www.owlman.cn
+├── .gitattributes         # 构建产物按字节保存；源码/文档统一 LF
 ├── LICENSE                # MIT
 ├── README.md              # 本文件
 ├── MAINTENANCE.md         # 详细维护文档（设计约定、易踩坑、数据获取等）
@@ -55,7 +58,8 @@ homepages/
 ├── js/
 │   └── main.js            # 主题切换 / 数据加载 / 滚动动画 / Tab 路由
 ├── data/
-│   └── social-links.json  # 社交图标数据（驱动 Hero 图标条）
+│   ├── social-links.json  # 社交图标数据（驱动 Hero 图标条）
+│   └── social-links.schema.json
 ├── img/
 │   ├── me.png             # 头像原图（favicon / PWA 图标源）
 │   ├── me-128.webp       # Hero 头像（128px，srcset 候选）
@@ -67,7 +71,7 @@ homepages/
 │   ├── favicon-16.png / favicon-32.png
 │   └── books/             # 15 本封面（WebP，width 400px）
 ├── vendor/
-│   ├── bootstrap/         # bootstrap.min.css + bootstrap.collapse.min.js（按需构建）
+│   ├── bootstrap/         # 按需构建产物：bootstrap.min.css + bootstrap.collapse.min.js
 │   └── fonts/             # noto-serif-sc-{400,700}.woff2
 └── tools/
     ├── fetch_posts.py     # 抓博客园 → posts.json
@@ -77,7 +81,10 @@ homepages/
     ├── build_jsonld.py    # 生成 JSON-LD Books 片段
     ├── sync_jsonld_posts.py # 用 posts.json 同步 JSON-LD BlogPosting 片段
     ├── subset_font.py     # 下载 + 子集化 Noto Serif SC
-    ├── check.sh           # 预提交校验
+    ├── reindent_html.py   # 统一 index.htm 缩进（--verify 校验 DOM 等价）
+    ├── check.sh           # 预提交校验（9 项，含 Bootstrap 裁剪一致性）
+    ├── check_bootstrap.py # 拦截「用了未打包的 Bootstrap 类」
+    ├── bs-build/          # Bootstrap 按需构建源码（bs.scss / bs-js.js / bs-classes.txt）
     └── install-hook.sh    # 安装 pre-push git 钩子
 ```
 
@@ -98,8 +105,17 @@ python -m http.server 8000
 ### 开发依赖（可选）
 
 ```bash
-pip install -r requirements-dev.txt    # 装 jsonschema
+pip install -r requirements-dev.txt    # jsonschema（check.sh / play_owlman.py 需要）
 pip install requests                   # fetch_posts.py 依赖
+pip install playwright                 # play_owlman.py 线上校验用，另需 playwright install chromium
+```
+
+只有**重建 Bootstrap 裁剪产物**时才需要 Node（页面本身不依赖 Node）：
+
+```bash
+cd tools/bs-build
+npm install        # bootstrap / sass / esbuild
+npm run build      # 产物直接写回 vendor/bootstrap/
 ```
 
 ### 安装 pre-push 校验钩子
@@ -138,8 +154,10 @@ bash tools/install-hook.sh
 | `tools/build_jsonld.py` | 从 `books.json` 生成 `index.htm` 的 Books JSON-LD 片段 |
 | `tools/sync_jsonld_posts.py` | 用 `posts.json` 同步 `index.htm` 的 BlogPosting JSON-LD 片段（保留历史条目，按 URL 去重） |
 | `tools/subset_font.py` | 下载并子集化 Noto Serif SC（woff2） |
-| `tools/check.sh` | 预提交校验（schema + 文件存在性 + 一致性） |
+| `tools/check.sh` | 预提交校验：schema / 文件存在性 / sitemap / JSON-LD / Bootstrap 裁剪一致性 |
 | `tools/reindent_html.py` | 统一 `index.htm` 缩进（tab；`--verify` 重排后比对 DOM 等价，不等价回滚） |
+| `tools/check_bootstrap.py` | 源码用到的 Bootstrap 类是否存在于裁剪产物、`data-bs-toggle` 是否指向已打包组件；`--rebuild-check` 另比对产物哈希 |
+| `tools/bs-build/` | Bootstrap 按需构建（`bs.scss` 白名单工具类 + `bs-js.js` 只打包 collapse） |
 | `tools/install-hook.sh` | 安装 pre-push 钩子（调用 `check.sh`） |
 
 常用命令：
@@ -190,7 +208,7 @@ git push origin gh-pages
 
 ## 已知限制
 
-- **Bootstrap 227 KB 未裁剪**：曾尝试 PurgeCSS，但 Windows 路径兼容性问题放弃；浏览器缓存后影响不大
+- **Bootstrap 是裁剪产物，加类前得先改构建源**：`vendor/bootstrap/` 由 `tools/bs-build/` 生成，新增 Bootstrap 工具类要补进 `bs.scss` 的 `$bs-keep-utilities` 再 `npm run build`；漏补会被 `check_bootstrap.py` 拦下（裁剪后也没有 `.btn` 基类，按钮统一用 `btn-accent` 系列）
 - **字体会随内容漂移**：新增文章或修改 HTML 引入新 CJK 字符时，需重跑 `tools/subset_font.py` 更新字体
 - **feed.xml / sitemap.xml 需手动重建**：抓取文章或新增书籍后，分别跑 `build_feed.py` / `build_sitemap.py`
 - **文章摘要需额外请求**：`fetch_posts.py --summary` 会逐篇访问博客页面，10 篇约 10-15 秒
