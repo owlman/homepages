@@ -824,14 +824,23 @@ html {
 
 .contact-emails {
     display: grid;
-    grid-template-columns: max-content max-content max-content;
+    /* 两列：固定宽度的图标列 + 自适应的「邮箱+标签」组，两行邮箱起点严格对齐 */
+    grid-template-columns: 18px max-content;
     justify-content: center;
-    row-gap: 0.5rem;
+    column-gap: 0.6rem;
+    row-gap: 0.6rem;
     margin: 0.5rem 0 1.2rem;
 }
-/* display:contents 让两行共用同一组列宽，图标 / 邮箱 / 标签三列对齐 */
+/* display:contents 让两行的图标 / 文本组各自落进同一列 */
 .contact-email-row {
     display: contents;
+}
+/* 邮箱与标签成组：标签紧跟各自邮箱右侧，间距固定，不再出现 0px 贴边 */
+.contact-mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    justify-self: start;
 }
 
 .contact-email-row .brand-icon {
