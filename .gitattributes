@@ -1,0 +1,8 @@
+# 按需构建产物按字节保存：换行转换会改变体积，也会让 check_bootstrap.py 的哈希比对误报
+vendor/bootstrap/**      -text
+tools/bs-build/bs-classes.txt -text
+
+# 源码与文档统一 LF
+*.py  text eol=lf
+*.sh  text eol=lf
+*.scss text eol=lf

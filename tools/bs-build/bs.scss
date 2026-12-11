@@ -1,0 +1,65 @@
+// 站点实际用到的 Bootstrap 部分：布局 + nav/navbar + 精简 utilities
+// 未引入：tables / forms / buttons / dropdown / card / accordion / breadcrumb /
+//         pagination / badge / alert / progress / list-group / close / toasts /
+//         modal / tooltip / popover / carousel / spinners / offcanvas / placeholders
+// utilities 白名单见下方 $bs-keep-utilities；HTML 新增工具类时需同步补进来。
+// 修改后执行：cd tools/bs-build && npm run build
+@use "sass:list";
+@use "sass:map";
+
+@import "functions";
+@import "variables";
+@import "variables-dark";
+@import "maps";
+@import "mixins";
+@import "utilities";
+
+// 只保留站点用到的工具类（display/flex/order/margin/padding/gap/text-align 等）
+$bs-keep-utilities: (
+	"display",
+	"flex-grow",
+	"flex-shrink",
+	"flex-wrap",
+	"justify-content",
+	"align-items",
+	"align-self",
+	"order",
+	"gap",
+	"margin",
+	"margin-x",
+	"margin-y",
+	"margin-top",
+	"margin-end",
+	"margin-bottom",
+	"margin-start",
+	"padding",
+	"padding-x",
+	"padding-y",
+	"padding-top",
+	"padding-end",
+	"padding-bottom",
+	"padding-start",
+	"text-align",
+	"visibility",
+	"width",
+	"height"
+);
+
+@each $key, $_definition in $utilities {
+	@if list.index($bs-keep-utilities, $key) == null {
+		$utilities: map.remove($utilities, $key);
+	}
+}
+
+@import "root";
+@import "reboot";
+@import "type";
+@import "containers";
+@import "grid";
+
+@import "transitions";
+@import "nav";
+@import "navbar";
+
+@import "helpers";
+@import "utilities/api";

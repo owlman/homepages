@@ -1,3 +1,5 @@
-5.3.3
-# Downloaded: 2026-07-12
+# Bootstrap 5.3.3（按需构建产物）
 # Source: https://github.com/twbs/bootstrap/releases/download/v5.3.3/bootstrap-5.3.3-dist.zip
+# Build: tools/bs-build（sass 编译 bs.scss + esbuild 打包 collapse 组件）
+# 裁剪说明见 MAINTENANCE.md「Bootstrap 按需构建」
+# 原始 dist 备份：out/bs-orig/（本地，未入库）

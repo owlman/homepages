@@ -30,7 +30,7 @@
 ## 技术栈
 
 - **HTML5 + CSS3 + 原生 JavaScript**（无构建步骤）
-- **Bootstrap 5.3.3**（本地化到 `vendor/bootstrap/`）
+- **Bootstrap 5.3.3**（本地化到 `vendor/bootstrap/`，按需构建：只含 grid / nav / navbar 与实际用到的工具类，CSS 227 KB → 84 KB，JS 79 KB → 18 KB）
 - **Noto Serif SC** 衬线字体（子集化本地 woff2，覆盖 633 个 CJK + 52 个 Latin 字符，存于 `vendor/fonts/`）
 - **内联 SVG sprite**（无图标字体）
 - **GitHub Pages** + `CNAME` 自定义域名 `www.owlman.cn`
@@ -67,7 +67,7 @@ homepages/
 │   ├── favicon-16.png / favicon-32.png
 │   └── books/             # 15 本封面（WebP，width 400px）
 ├── vendor/
-│   ├── bootstrap/         # bootstrap.min.css + bootstrap.bundle.min.js
+│   ├── bootstrap/         # bootstrap.min.css + bootstrap.collapse.min.js（按需构建）
 │   └── fonts/             # noto-serif-sc-{400,700}.woff2
 └── tools/
     ├── fetch_posts.py     # 抓博客园 → posts.json
@@ -123,6 +123,7 @@ bash tools/install-hook.sh
 | 重建 sitemap.xml | `python tools/build_sitemap.py` |
 | 同步文章 JSON-LD | `python tools/sync_jsonld_posts.py` |
 | 整理 `index.htm` 缩进 | `python tools/reindent_html.py index.htm --verify`（改结构后跑，重排并校验 DOM 等价） |
+| 重建 Bootstrap 裁剪产物 | `cd tools/bs-build && npm run build`（新增工具类/组件时先改 `bs.scss` / `bs-js.js`） |
 
 字段语义、Tab 归属、易踩坑（豆瓣图床防盗链 / 深色模式默认 / 社交顺序等）详见 **[MAINTENANCE.md](./MAINTENANCE.md)**。
 

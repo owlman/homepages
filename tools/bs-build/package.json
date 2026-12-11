@@ -1,0 +1,13 @@
+{
+  "name": "owlman-bs-build",
+  "private": true,
+  "description": "按需构建 Bootstrap（仅生成站点实际用到的样式与组件），产物提交到 vendor/bootstrap/",
+  "scripts": {
+    "build": "sass --no-source-map --style=compressed --load-path=node_modules/bootstrap/scss bs.scss ../../vendor/bootstrap/css/bootstrap.min.css && esbuild bs-js.js --bundle --minify --format=iife --global-name=bootstrap --outfile=../../vendor/bootstrap/js/bootstrap.collapse.min.js"
+  },
+  "devDependencies": {
+    "bootstrap": "5.3.3",
+    "esbuild": "^0.25.0",
+    "sass": "^1.83.0"
+  }
+}

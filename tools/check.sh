@@ -116,4 +116,10 @@ PY
   fi
 fi
 
+if python tools/check_bootstrap.py --rebuild-check; then
+  ok "Bootstrap 裁剪产物与源码一致"
+else
+  err "Bootstrap 裁剪产物与源码不一致，或源码用到了未打包的类"
+fi
+
 echo "[PASS] check.sh 全部通过"
