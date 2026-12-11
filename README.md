@@ -203,7 +203,7 @@ git push origin gh-pages
 ## 联系
 
 - E-mail: [jie.owl2008@gmail.com](mailto:jie.owl2008@gmail.com)
-- X (Twitter): [@lingjieowl](https://x.com/lingjieowl)
+- 推特: [@lingjieowl](https://x.com/lingjieowl)
 - GitHub: [owlman](https://github.com/owlman)
 - 博客园: [owlman](https://www.cnblogs.com/owlman)
 - 豆瓣: [owlman](https://www.douban.com/people/owlman/)

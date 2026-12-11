@@ -1,5 +1,5 @@
 [
-  { "id": "i-x", "label": "X (Twitter)", "href": "https://x.com/lingjieowl", "external": true },
+  { "id": "i-x", "label": "推特", "href": "https://x.com/lingjieowl", "external": true },
   { "id": "i-github", "label": "GitHub", "href": "https://github.com/owlman", "external": true },
   { "id": "i-qqmail", "label": "QQ 邮箱", "href": "mailto:owl2008@qq.com", "external": false },
   { "id": "i-douban", "label": "豆瓣", "href": "https://www.douban.com/people/owlman/", "external": true },
