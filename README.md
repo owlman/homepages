@@ -57,7 +57,9 @@ homepages/
 ├── data/
 │   └── social-links.json  # 社交图标数据（驱动 Hero 图标条）
 ├── img/
-│   ├── me.png             # 头像
+│   ├── me.png             # 头像原图（favicon / PWA 图标源）
+│   ├── me-128.webp       # Hero 头像（128px，srcset 候选）
+│   ├── me-256.webp       # Hero 头像（256px，srcset 候选）
 │   ├── og-image.png       # OG / README 预览图
 │   ├── icon-192.png       # PWA 图标
 │   ├── icon-512.png       # PWA 图标

@@ -51,7 +51,9 @@ MyHome/
 ├── js/
 │   └── main.js            # 主题切换 / 数据加载 / 滚动动画 / Tab 路由
 ├── img/
-│   ├── me.png             # 头像（Hero / OG / JSON-LD）+ favicon 源
+│   ├── me.png             # 头像原图（JSON-LD image / favicon / PWA 图标源）
+│   ├── me-128.webp       # Hero 头像（128px）
+│   ├── me-256.webp       # Hero 头像（256px，srcset 2x）
 │   ├── owl.png            # 旧 logo（已无引用，保留作历史）
 │   ├── me.jpg             # 早期从 me.png 转的 JPG（已弃用）
 │   ├── books/             # 15 本封面（WebP 格式，width 400px）
@@ -371,6 +373,7 @@ foreach ($id in $ids) {
 | 2026-12 | P2 批次：主题跟随系统深浅色（localStorage > prefers-color-scheme > 深色，首屏内联脚本防闪烁）、RSS 订阅入口（Hero 图标 + 页脚链接）、`index.htm` 全量缩进整理（统一 tab，DOM 等价校验） |
 | 2026-12 | 首页可用性修复：`.reveal` 默认可见（仅 `.js` 环境隐藏）、新增 `@media print` 打印样式（白底、隐藏导航/骨架屏、展开入场动画）、分享链接改为运行时注入当前 URL（twitter.com → x.com）、Hero 统计条改竖线分隔与三列网格、移动端侧栏资料改两列栅格并保留「分享本页」入口 |
 | 2026-07 | 字体本地化：Noto Serif SC 子集化到 633 CJK + 52 Latin 字符，woff2 存放 `vendor/fonts/`，告别 Google Fonts CDN |
+| 2026-12 | 第二轮改进：正文行长收到 42em；触控目标统一 44px（导航/主题按钮/Hero 社交）；顶栏新增 RSS 入口；侧栏资料小标题改 `<p>`（消除 h4 跳级）、正文区保持 h3；移动端主栏在前、侧栏在后；联系区双邮箱改三列网格对齐；Hero 头像改 `me-128/256.webp` + srcset；页脚年份去掉 `document.write`；Hero 渐变与强调色变量化（浅色模式与导航同色、对比度达标）；字体只预加载 700 字重 |
 | 2026-07 | 修复 HTML skill-tag 与 JSON-LD knowsAbout 字面不一致（`AI / Agent` → `AI 与 Agent`） |
 | 2026-07 | 视觉改善：Hero 渐变分离 / 骨架屏 / 跳过链接 / 统计数字强化 / Tab 过渡 / 字体预加载 / 侧边栏图标 / 完善 reduced-motion |
 | 2026-07 | 工程改善：theme-color 统一 / og:image 尺寸 / 文章按钮去内联样式 / 代表作双列 / JSON-LD 动态注入 / CSS 过渡变量 DRY |

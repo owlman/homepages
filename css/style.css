@@ -36,6 +36,11 @@
     --tw-on-solid: #ffffff;
     --tw-border: #e5ddd5;
     --tw-nav-bg: #2c3e50;
+    /* Hero 首屏渐变：浅色模式下与导航栏同色，避免顶部出现突兀的近黑色块 */
+    --tw-hero-bg-top: #2c3e50;
+    --tw-hero-bg-bottom: #22303f;
+    /* Hero 是深色区块，强调色需比正文 accent 更亮才够对比度 */
+    --tw-hero-accent: #d9c3a0;
     --tw-code-bg: #f0ece4;
     --tw-heading: #2c3e50;
     --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
@@ -62,6 +67,9 @@
     --tw-on-solid: #15171a;
     --tw-border: #3a3f47;
     --tw-nav-bg: #15171a;
+    --tw-hero-bg-top: #15171a;
+    --tw-hero-bg-bottom: #1e2126;
+    --tw-hero-accent: #d4bd97;
     --tw-code-bg: #2d323b;
     --tw-heading: #e6ddd0;
 }
@@ -103,6 +111,22 @@ html {
     font-size: 0.95rem;
     font-weight: 500;
     position: relative;
+    /* 触控目标不小于 44px */
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+/* 顶栏 RSS 图标入口 */
+.nav-link-rss {
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+    min-width: 44px;
+    justify-content: center;
+}
+.nav-link-rss .nav-icon {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
 }
 
 .navbar-dark .nav-link:hover {
@@ -149,8 +173,8 @@ html {
     border: 1px solid rgba(255, 255, 255, 0.3);
     color: rgba(255, 255, 255, 0.85);
     border-radius: 4px;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -288,6 +312,7 @@ html {
     display: block;
     text-decoration: none;
     text-align: center;
+    color: var(--tw-text);
 }
 
 .book-thumb img {
@@ -347,7 +372,7 @@ html {
 }
 
 .content-card p {
-    max-width: 70ch;
+    max-width: 42em;
     margin-bottom: 1.5rem;
     font-size: 1.125rem;
     line-height: 1.75;
@@ -360,6 +385,15 @@ html {
     margin-top: 1.5rem;
     margin-bottom: 1rem;
     font-size: 1.1rem;
+}
+/* 侧栏小节标题改用 <p> 后不再继承 h4 的默认字号，显式补齐 */
+.sidebar-card .sub-heading {
+    font-size: 1.05rem;
+    margin-top: 1.2rem;
+    margin-bottom: 0.6rem;
+}
+.sidebar-card .sub-heading.mt-0 {
+    margin-top: 0;
 }
 
 .content-heading {
@@ -415,7 +449,11 @@ html {
 
 /* ---------- Hero 首屏 ---------- */
 .hero {
-    background: linear-gradient(180deg, #111318 0%, var(--tw-nav-bg) 100%);
+    background: linear-gradient(
+        180deg,
+        var(--tw-hero-bg-top) 0%,
+        var(--tw-hero-bg-bottom) 100%
+    );
     color: #fff;
     padding: 2.4rem 0 1.8rem;
     text-align: center;
@@ -470,7 +508,7 @@ html {
 
 .hero-tagline {
     font-size: clamp(1rem, 2.5vw, 1.25rem);
-    color: var(--tw-accent-light);
+    color: var(--tw-hero-accent);
     font-weight: 500;
     letter-spacing: 1px;
     margin-bottom: 0.25rem;
@@ -546,6 +584,7 @@ html {
 
 .hero-social {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.6rem;
     justify-content: center;
     list-style: none;
@@ -565,8 +604,8 @@ html {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.1);
     color: rgba(255, 255, 255, 0.85);
@@ -618,7 +657,7 @@ html {
     font-family: var(--font-serif);
     font-size: clamp(1.7rem, 3.6vw, 2.2rem);
     font-weight: 700;
-    color: var(--tw-accent-light);
+    color: var(--tw-hero-accent);
     line-height: 1.25;
     letter-spacing: 0.5px;
     white-space: nowrap;
@@ -633,7 +672,11 @@ html {
 
 /* ---------- 区块通用 ---------- */
 .section {
-    padding: 2.5rem 0 2rem;
+    /* 只设上下内边距：.section 与 .container 同元素，
+       若在此写 padding 会覆盖 .container 的左右内边距，
+       导致内部 .row 的负 margin 造成横向溢出 */
+    padding-top: 2.5rem;
+    padding-bottom: 2rem;
     scroll-margin-top: 70px;
 }
 
@@ -780,18 +823,15 @@ html {
 }
 
 .contact-emails {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: max-content max-content max-content;
+    justify-content: center;
+    row-gap: 0.5rem;
     margin: 0.5rem 0 1.2rem;
 }
-
+/* display:contents 让两行共用同一组列宽，图标 / 邮箱 / 标签三列对齐 */
 .contact-email-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 1rem;
+    display: contents;
 }
 
 .contact-email-row .brand-icon {
@@ -799,12 +839,16 @@ html {
     height: 18px;
     fill: var(--tw-accent);
     flex-shrink: 0;
+    justify-self: center;
+    align-self: center;
 }
-
 .contact-email-row a {
     color: var(--tw-text);
     text-decoration: none;
     word-break: break-all;
+    justify-self: start;
+    align-self: center;
+    font-size: 1rem;
 }
 
 .contact-email-row a:hover {
@@ -814,7 +858,7 @@ html {
 .contact-tag {
     display: inline-block;
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 1px;
     padding: 1px 8px;
@@ -822,6 +866,8 @@ html {
     color: var(--tw-accent);
     border-radius: 3px;
     line-height: 1.4;
+    justify-self: start;
+    align-self: center;
 }
 
 .contact-note {
