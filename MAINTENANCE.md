@@ -178,7 +178,7 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 
 ### 修改社交链接
 
-**两处展示位置**，语义分工（X → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS）：
+**两处展示位置**，语义分工（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS）：
 - Hero 区（`index.htm` 搜索 `class="hero-social"`）—— 图标条，**唯一的社交图标入口**
 - 联系区（搜索 `class="contact-social"`）
 
@@ -274,7 +274,7 @@ IIFE 形式，关键函数：
 > 2026-12 起：联系区的重复图标条（`#contact-social`）已删除，社交入口唯一化——图标只在 Hero 出现，侧栏「网际存在」保留带文字说明的链接（便于说明用途），联系区改为一句引导文案。
 
 **图标顺序**（由 JSON 决定）：
-1. X (Twitter)
+1. 推特
 2. GitHub
 3. QQ 邮箱（mailto）
 4. 豆瓣
