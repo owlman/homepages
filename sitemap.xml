@@ -6,6 +6,16 @@
         <priority>1.0</priority>
     </url>
     <url>
+        <loc>https://www.cnblogs.com/owlman/p/23881144</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://www.cnblogs.com/owlman/p/23628518</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
         <loc>https://www.cnblogs.com/owlman/p/23077541</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
@@ -42,16 +52,6 @@
     </url>
     <url>
         <loc>https://www.cnblogs.com/owlman/p/21003594</loc>
-        <changefreq>weekly</changefreq>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://www.cnblogs.com/owlman/p/20159722</loc>
-        <changefreq>weekly</changefreq>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://www.cnblogs.com/owlman/p/20033069</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>

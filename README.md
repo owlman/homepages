@@ -8,7 +8,7 @@
 [![Tech](https://img.shields.io/badge/stack-HTML%20%2B%20CSS%20%2B%20JS-orange)](#技术栈)
 [![No build step](https://img.shields.io/badge/build-none-success)](#快速开始)
 
-> 最后更新：2026-09-29
+> 最后更新：2026-12-11
 
 ## 预览
 
@@ -73,6 +73,7 @@ homepages/
     ├── build_feed.py      # 生成 feed.xml
     ├── build_sitemap.py   # 生成 sitemap.xml
     ├── build_jsonld.py    # 生成 JSON-LD Books 片段
+    ├── sync_jsonld_posts.py # 用 posts.json 同步 JSON-LD BlogPosting 片段
     ├── subset_font.py     # 下载 + 子集化 Noto Serif SC
     ├── check.sh           # 预提交校验
     └── install-hook.sh    # 安装 pre-push git 钩子
@@ -118,6 +119,7 @@ bash tools/install-hook.sh
 | 修改联系邮箱 | 编辑 `index.htm` 联系区文案 |
 | 重建 feed.xml | `python tools/build_feed.py` |
 | 重建 sitemap.xml | `python tools/build_sitemap.py` |
+| 同步文章 JSON-LD | `python tools/sync_jsonld_posts.py` |
 
 字段语义、Tab 归属、易踩坑（豆瓣图床防盗链 / 深色模式默认 / 社交顺序等）详见 **[MAINTENANCE.md](./MAINTENANCE.md)**。
 
@@ -130,6 +132,7 @@ bash tools/install-hook.sh
 | `tools/build_feed.py` | 从 `posts.json` 生成 `feed.xml`（Atom） |
 | `tools/build_sitemap.py` | 从 `books.json` + `posts.json` 合成 `sitemap.xml` |
 | `tools/build_jsonld.py` | 从 `books.json` 生成 `index.htm` 的 Books JSON-LD 片段 |
+| `tools/sync_jsonld_posts.py` | 用 `posts.json` 同步 `index.htm` 的 BlogPosting JSON-LD 片段（保留历史条目，按 URL 去重） |
 | `tools/subset_font.py` | 下载并子集化 Noto Serif SC（woff2） |
 | `tools/check.sh` | 预提交校验（schema + 文件存在性 + 一致性） |
 | `tools/install-hook.sh` | 安装 pre-push 钩子（调用 `check.sh`） |

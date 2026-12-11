@@ -79,6 +79,7 @@ MyHome/
     ├── fetch_posts.py      # 从博客园抓取文章列表
     ├── build_sitemap.py    # 从 books/posts 合成 sitemap.xml
     ├── build_jsonld.py     # 从 books.json 生成 JSON-LD Books 列表
+    ├── sync_jsonld_posts.py # 用 posts.json 同步 JSON-LD BlogPosting 列表
     ├── subset_font.py      # 下载并子集化字体
     ├── check.sh            # 预提交校验脚本
     ├── install-hook.sh     # 安装 Git 钩子
@@ -126,6 +127,15 @@ python tools/fetch_posts.py --summary    # 同时抓取每篇文章的正文摘�
 ```
 
 或者一次性"抓取 + 校验"：`python tools/play_owlman.py --fetch --skip-live` —— `play_owlman.py` 会先调用 `fetch_posts.py` 再跑 schema 校验。
+
+抓完 `posts.json` 后，还要把新文章写进 `index.htm` 的 JSON-LD `BlogPosting` 列表（SEO 声明用，首页卡片列表则由 `js/main.js` 读 `posts.json` 渲染）：
+
+```bash
+python tools/sync_jsonld_posts.py           # 合并写入 index.htm
+python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
+```
+
+该脚本取 `posts.json` 最新文章 + `index.htm` 里已有的历史条目，按 URL 去重（`posts.json` 优先）后按日期降序重写，**不会**丢掉旧文章的 SEO 声明。
 
 **手动维护**（仅在脚本失效时退回）：编辑 `posts.json`：
 
@@ -336,6 +346,7 @@ foreach ($id in $ids) {
 | 2026-07 | 清理 `.gitignore` Eclipse/JDT/CDT 模板残留，仅保留项目相关条目 |
 | 2026-07 | 引入 `tools/build_sitemap.py` 从 books/posts 合成 sitemap.xml（26 URL），`play_owlman.py` 内建一致性校验 |
 | 2026-07 | 引入 `tools/build_jsonld.py` 从 books.json 生成 JSON-LD Books 列表（消除 15 本书的双源 drift），`check.sh` 加校验 |
+| 2026-12 | 同步博客园最新 10 篇（2026-07-01 ~ 2026-12-05）；新增 `tools/sync_jsonld_posts.py` 同步 `index.htm` 的 JSON-LD `BlogPosting` 列表（合并历史条目、按 URL 去重） |
 | 2026-07 | 字体本地化：Noto Serif SC 子集化到 633 CJK + 52 Latin 字符，woff2 存放 `vendor/fonts/`，告别 Google Fonts CDN |
 | 2026-07 | 修复 HTML skill-tag 与 JSON-LD knowsAbout 字面不一致（`AI / Agent` → `AI 与 Agent`） |
 | 2026-07 | 视觉改善：Hero 渐变分离 / 骨架屏 / 跳过链接 / 统计数字强化 / Tab 过渡 / 字体预加载 / 侧边栏图标 / 完善 reduced-motion |
@@ -394,4 +405,5 @@ python tools/subset_font.py --dry-run    # 只看字符统计
 - **字体会随内容增加而漂移**：若新增文章或修改 HTML 引入了新字符，需重跑 `python tools/subset_font.py` 更新字体（`play_owlman.py` 会检查缺失字符但不会自动重建字体）
 - **Bootstrap 227KB 未裁剪**（PurgeCSS Windows 路径兼容问题已放弃，缓存后问题不大）
 - **feed.xml 需手动更新**：`tools/build_feed.py` 从 `posts.json` 生成，添加/更新文章后需重新运行
+- **JSON-LD 文章列表需手动同步**：`tools/sync_jsonld_posts.py` 从 `posts.json` 同步 `index.htm` 的 `BlogPosting` 条目
 - **文章摘要需额外请求**：`fetch_posts.py --summary` 会逐篇请求博客页面提取摘要，10 篇文章约需 10-15 秒

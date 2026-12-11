@@ -5,8 +5,20 @@
   <link href="https://www.owlman.cn/" rel="alternate" type="text/html" />
   <link href="https://www.owlman.cn/feed.xml" rel="self" />
   <id>https://www.owlman.cn/</id>
-  <updated>2026-09-22T00:00:00Z</updated>
+  <updated>2026-12-05T00:00:00Z</updated>
   <author><name>凌杰 (owlman)</name></author>
+  <entry>
+    <title>AI 学习笔记：基于现有项目的重构实验</title>
+    <link href="https://www.cnblogs.com/owlman/p/23881144" rel="alternate" type="text/html" />
+    <id>https://www.cnblogs.com/owlman/p/23881144</id>
+    <updated>2026-12-05T00:00:00Z</updated>
+  </entry>
+  <entry>
+    <title>AI 学习笔记：Transformer 架构详解</title>
+    <link href="https://www.cnblogs.com/owlman/p/23628518" rel="alternate" type="text/html" />
+    <id>https://www.cnblogs.com/owlman/p/23628518</id>
+    <updated>2026-11-11T00:00:00Z</updated>
+  </entry>
   <entry>
     <title>NeoVim 使用笔记</title>
     <link href="https://www.cnblogs.com/owlman/p/23077541" rel="alternate" type="text/html" />
@@ -54,17 +66,5 @@
     <link href="https://www.cnblogs.com/owlman/p/21003594" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/21003594</id>
     <updated>2026-07-01T00:00:00Z</updated>
-  </entry>
-  <entry>
-    <title>AI 学习笔记：Agent 的应用演示</title>
-    <link href="https://www.cnblogs.com/owlman/p/20159722" rel="alternate" type="text/html" />
-    <id>https://www.cnblogs.com/owlman/p/20159722</id>
-    <updated>2026-05-25T00:00:00Z</updated>
-  </entry>
-  <entry>
-    <title>AI 学习笔记：补充 Hermes Agent</title>
-    <link href="https://www.cnblogs.com/owlman/p/20033069" rel="alternate" type="text/html" />
-    <id>https://www.cnblogs.com/owlman/p/20033069</id>
-    <updated>2026-05-13T00:00:00Z</updated>
   </entry>
 </feed>
