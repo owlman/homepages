@@ -178,7 +178,7 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 
 ### 修改社交链接
 
-**两处展示位置**，语义分工（QQ → GitHub → 码云 → 微博 → 豆瓣 → X → Facebook）：
+**两处展示位置**，语义分工（X → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS）：
 - Hero 区（`index.htm` 搜索 `class="hero-social"`）—— 图标条，**唯一的社交图标入口**
 - 联系区（搜索 `class="contact-social"`）
 
@@ -274,14 +274,14 @@ IIFE 形式，关键函数：
 > 2026-12 起：联系区的重复图标条（`#contact-social`）已删除，社交入口唯一化——图标只在 Hero 出现，侧栏「网际存在」保留带文字说明的链接（便于说明用途），联系区改为一句引导文案。
 
 **图标顺序**（由 JSON 决定）：
-1. QQ 邮箱（mailto）
+1. X (Twitter)
 2. GitHub
-3. 码云
-4. 微博
-5. 豆瓣
-6. X (Twitter)
-7. Facebook
-8. RSS 订阅（指向站内 `/feed.xml`，`"external": false`，不加 target="_blank"）
+3. QQ 邮箱（mailto）
+4. 豆瓣
+5. Facebook
+6. RSS 订阅（指向站内 `/feed.xml`，`"external": false`，不加 target="_blank"）
+
+> 2026-12 起：微博、码云两个平台已下线，相关入口（Hero 图标、侧栏「网际存在」、JSON-LD `sameAs`、README 联系列表）一并移除，对应的 `i-weibo` / `i-gitee` symbol 与 CSS/JS 死代码已清理。
 
 Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立展示）。
 
@@ -292,14 +292,14 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 ## 易踩坑点
 
 1. **豆瓣图床防盗链**：**不可** 直接在 `<img src="https://img.doubanio.com/...">` 外链，403。必须下载到本地 `img/books/`。
-2. **微信公众号/微博链接**：`target="_blank"` 必加 `rel="noopener noreferrer"`。
+2. **外站链接**：`target="_blank"` 必加 `rel="noopener noreferrer"`。
 3. **头像/favicon**：源文件是 `me.png`，favicon 系列（16/32/180/192/512）必须**用 Pillow 从 me.png 重新生成**，否则浏览器标签页与实际头像不一致。
 4. **深色模式默认**：主题优先级为「localStorage 手动选择 > 系统 prefers-color-scheme > 深色」。首次访问若系统为浅色则直接浅色；用户手动切换后以手动选择为准（localStorage key：`owlman-theme`）。如需重置，清除 localStorage 即可。
 5. **GitHub Pages 部署**：gh-pages 分支，push 后自动部署。
 6. **CNAME 文件**：保持不变（`www.owlman.cn`），删除会导致域名失效。
 7. **本地测试 CSS 修改**：浏览器可能缓存旧 CSS，刷新时**加查询参数**（如 `index.htm?v=2`）强制重新加载，避免看到陈旧版本误导。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
-9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`）；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。
+9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`）；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
 10. **`tools/check.sh` 静默跳过 schema 校验**：未安装 `jsonschema` 时，`books.json` / `posts.json` / `data/social-links.json` 三项 schema 校验会被 `[SKIP]` 跳过，不报错但也不校验。新工作区先 `pip install -r requirements-dev.txt` 再跑 `check.sh` 才能完整生效。
 11. **`index.htm` 缩进规范**：全文统一 **tab 缩进**；属性续行比标签首行多一级；`<script>` / `<style>` / HTML 注释块内部原样保留。改动 HTML 结构后可用 `python tools/reindent_html.py index.htm --verify` 统一排版（重排后自动比对重排前后的 DOM，不等价则回滚；脚本幂等，已规范时直接跳过）。
 
@@ -374,6 +374,7 @@ foreach ($id in $ids) {
 | 2026-12 | 首页可用性修复：`.reveal` 默认可见（仅 `.js` 环境隐藏）、新增 `@media print` 打印样式（白底、隐藏导航/骨架屏、展开入场动画）、分享链接改为运行时注入当前 URL（twitter.com → x.com）、Hero 统计条改竖线分隔与三列网格、移动端侧栏资料改两列栅格并保留「分享本页」入口 |
 | 2026-07 | 字体本地化：Noto Serif SC 子集化到 633 CJK + 52 Latin 字符，woff2 存放 `vendor/fonts/`，告别 Google Fonts CDN |
 | 2026-12 | 第二轮改进：正文行长收到 42em；触控目标统一 44px（导航/主题按钮/Hero 社交）；顶栏新增 RSS 入口；侧栏资料小标题改 `<p>`（消除 h4 跳级）、正文区保持 h3；移动端主栏在前、侧栏在后；联系区双邮箱改三列网格对齐；Hero 头像改 `me-128/256.webp` + srcset；页脚年份去掉 `document.write`；Hero 渐变与强调色变量化（浅色模式与导航同色、对比度达标）；字体只预加载 700 字重 |
+| 2026-12 | 社交入口精简：删除微博、码云；X 前置为第一位、GitHub 第二位（Hero 图标 / 侧栏「网际存在」/ JSON-LD `sameAs` / README 同步）；删除侧栏「分享本页」区块与 `initShareLinks()`；联系区删除「可在网际存在中找到我」的引导文案 |
 | 2026-07 | 修复 HTML skill-tag 与 JSON-LD knowsAbout 字面不一致（`AI / Agent` → `AI 与 Agent`） |
 | 2026-07 | 视觉改善：Hero 渐变分离 / 骨架屏 / 跳过链接 / 统计数字强化 / Tab 过渡 / 字体预加载 / 侧边栏图标 / 完善 reduced-motion |
 | 2026-07 | 工程改善：theme-color 统一 / og:image 尺寸 / 文章按钮去内联样式 / 代表作双列 / JSON-LD 动态注入 / CSS 过渡变量 DRY |
