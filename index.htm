@@ -4,6 +4,12 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+		<!-- 标记 JS 可用：滚动入场动画仅在 JS 生效时才隐藏初始内容，
+		     避免脚本失败 / 打印 / 爬虫渲染时整块内容不可见 -->
+		<script>
+			document.documentElement.classList.add("js");
+		</script>
+
 		<!-- SEO -->
 		<title>凌杰的个人网站 | 技术作家 · 译者 · AI Agent 实践者</title>
 		<meta
@@ -239,8 +245,8 @@
 				<p class="hero-tagline">技术作家 · 译者 · AI Agent 实践者</p>
 				<div class="hero-stats">
 					<div class="hero-stat"><span class="hero-stat-num">15</span><span class="hero-stat-label">部作品</span></div>
-					<div class="hero-stat"><span class="hero-stat-num">92 万+</span><span class="hero-stat-label">字</span></div>
-					<div class="hero-stat"><span class="hero-stat-num">20 年</span><span class="hero-stat-label">深耕</span></div>
+					<div class="hero-stat"><span class="hero-stat-num">92万+</span><span class="hero-stat-label">字</span></div>
+					<div class="hero-stat"><span class="hero-stat-num">20年</span><span class="hero-stat-label">深耕</span></div>
 				</div>
 				<div class="hero-cta">
 					<a class="btn-accent" href="#works">浏览作品</a>
@@ -315,12 +321,12 @@
 							<h4 class="sub-heading">分享本页</h4>
 							<ul class="side-nav">
 								<li>
-									<a target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=%E5%87%8C%E6%9D%B0%E7%9A%84%E4%B8%AA%E4%BA%BA%E7%BD%91%E7%AB%99%20%E2%80%94%20%E6%8A%80%E6%9C%AF%E4%BD%9C%E5%AE%B6%C2%B7%E8%AF%91%E8%80%85%C2%B7AI%20Agent%20%E5%AE%9E%E8%B7%B5%E8%80%85&url=https%3A%2F%2Fwww.owlman.cn">
+									<a data-share="x" target="_blank" rel="noopener noreferrer" href="https://x.com/intent/tweet?text=%E5%87%8C%E6%9D%B0%E7%9A%84%E4%B8%AA%E4%BA%BA%E7%BD%91%E7%AB%99%20%E2%80%94%20%E6%8A%80%E6%9C%AF%E4%BD%9C%E5%AE%B6%C2%B7%E8%AF%91%E8%80%85%C2%B7AI%20Agent%20%E5%AE%9E%E8%B7%B5%E8%80%85&url=https%3A%2F%2Fwww.owlman.cn">
 										<svg class="nav-icon" aria-hidden="true"><use href="#i-x" /></svg>X：转发
 									</a>
 								</li>
 								<li>
-									<a target="_blank" rel="noopener noreferrer" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fwww.owlman.cn&title=%E5%87%8C%E6%9D%B0%E7%9A%84%E4%B8%AA%E4%BA%BA%E7%BD%91%E7%AB%99">
+									<a data-share="weibo" target="_blank" rel="noopener noreferrer" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fwww.owlman.cn&title=%E5%87%8C%E6%9D%B0%E7%9A%84%E4%B8%AA%E4%BA%BA%E7%BD%91%E7%AB%99">
 										<svg class="nav-icon" aria-hidden="true"><use href="#i-weibo" /></svg>微博：分享
 									</a>
 								</li>
@@ -417,6 +423,15 @@
 								</div>
 						</div>
 					</div>
+					<noscript>
+						<p class="text-center mt-3 mb-0">
+							作品卡片需要启用 JavaScript。你可以在
+							<a href="https://search.douban.com/book/subject_search?search_text=%E5%87%8C%E6%9D%B0" target="_blank" rel="noopener noreferrer">豆瓣搜索我的书单</a>
+							，或访问
+							<a href="https://www.cnblogs.com/owlman" target="_blank" rel="noopener noreferrer">博客园</a>
+							查看全部文章。
+						</p>
+					</noscript>
 				</article>
 			</section>
 
@@ -430,6 +445,13 @@
 							<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
 							<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
 						</div>
+					<noscript>
+						<p class="text-center mt-3 mb-0">
+							文章列表需要启用 JavaScript。你也可以直接访问
+							<a href="https://www.cnblogs.com/owlman" target="_blank" rel="noopener noreferrer">博客园</a>
+							或订阅 <a href="/feed.xml">RSS</a>。
+						</p>
+					</noscript>
 					<div class="text-center mt-4">
 						<a class="btn-outline-surface" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman">查看全部文章 →</a>
 					</div>
