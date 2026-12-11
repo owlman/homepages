@@ -144,6 +144,11 @@
 			})
 			.catch(function (err) {
 				console.error("加载 books.json 失败:", err);
+				// 骨架屏必须替换掉，否则失败时用户会一直看到占位块
+				var msg =
+					'<div class="col-12"><p class="text-center mb-0">作品列表加载失败，请刷新页面重试。</p></div>';
+				origGrid.innerHTML = msg;
+				transGrid.innerHTML = msg;
 			});
 	}
 
@@ -214,6 +219,13 @@
 			})
 			.catch(function (err) {
 				console.error("加载 posts.json 失败:", err);
+				// 骨架屏必须替换掉，并给出与 <noscript> 一致的降级入口
+				grid.innerHTML =
+					'<div class="col"><p class="text-center mb-0">' +
+					"文章列表加载失败。你也可以直接访问 " +
+					'<a href="https://www.cnblogs.com/owlman" target="_blank" rel="noopener noreferrer">博客园</a>' +
+					' 或订阅 <a href="/feed.xml">RSS</a>。' +
+					"</p></div>";
 			});
 	}
 
@@ -278,6 +290,14 @@
 		els.forEach(function (el) {
 			io.observe(el);
 		});
+		// 兜底：整页截图、爬虫渲染等不滚动的场景下，1.5s 后全部展开，
+		// 避免 .js .reveal 的初始 opacity:0 让内容整块不可见
+		setTimeout(function () {
+			els.forEach(function (el) {
+				el.classList.add("is-visible");
+			});
+			io.disconnect();
+		}, 1500);
 	}
 
 	function initBackToTop() {
