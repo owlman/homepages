@@ -4,12 +4,20 @@
 	var html = document.documentElement;
 	var STORAGE_KEY = "owlman-theme";
 
+	function systemTheme() {
+		return window.matchMedia &&
+			window.matchMedia("(prefers-color-scheme: light)").matches
+			? "light"
+			: "dark";
+	}
+
 	function getPreferredTheme() {
 		var stored = localStorage.getItem(STORAGE_KEY);
 		if (stored === "light" || stored === "dark") {
 			return stored;
 		}
-		return "dark";
+		// 未手动切换过时，跟随系统深浅色偏好
+		return systemTheme();
 	}
 
 	function applyTheme(theme) {
@@ -30,6 +38,21 @@
 				applyTheme(next);
 				localStorage.setItem(STORAGE_KEY, next);
 			});
+		}
+
+		// 用户未手动切换时，系统深浅色偏好变化要实时跟随
+		if (window.matchMedia) {
+			var media = window.matchMedia("(prefers-color-scheme: light)");
+			var onChange = function () {
+				if (!localStorage.getItem(STORAGE_KEY)) {
+					applyTheme(systemTheme());
+				}
+			};
+			if (media.addEventListener) {
+				media.addEventListener("change", onChange);
+			} else if (media.addListener) {
+				media.addListener(onChange);
+			}
 		}
 
 		var year = document.getElementById("year");

@@ -120,6 +120,7 @@ bash tools/install-hook.sh
 | 重建 feed.xml | `python tools/build_feed.py` |
 | 重建 sitemap.xml | `python tools/build_sitemap.py` |
 | 同步文章 JSON-LD | `python tools/sync_jsonld_posts.py` |
+| 整理 `index.htm` 缩进 | `python tools/reindent_html.py index.htm --verify`（改结构后跑，重排并校验 DOM 等价） |
 
 字段语义、Tab 归属、易踩坑（豆瓣图床防盗链 / 深色模式默认 / 社交顺序等）详见 **[MAINTENANCE.md](./MAINTENANCE.md)**。
 
@@ -135,6 +136,7 @@ bash tools/install-hook.sh
 | `tools/sync_jsonld_posts.py` | 用 `posts.json` 同步 `index.htm` 的 BlogPosting JSON-LD 片段（保留历史条目，按 URL 去重） |
 | `tools/subset_font.py` | 下载并子集化 Noto Serif SC（woff2） |
 | `tools/check.sh` | 预提交校验（schema + 文件存在性 + 一致性） |
+| `tools/reindent_html.py` | 统一 `index.htm` 缩进（tab；`--verify` 重排后比对 DOM 等价，不等价回滚） |
 | `tools/install-hook.sh` | 安装 pre-push 钩子（调用 `check.sh`） |
 
 常用命令：
@@ -175,7 +177,11 @@ git push origin gh-pages
 - `--tw-accent` / `--tw-accent-light`：强调色（棕色系）
 - `--tw-heading`：标题色
 
+**主题**：优先级为「localStorage 手动选择 > 系统 `prefers-color-scheme` > 深色」，首屏内联脚本先定主题避免闪烁；未手动切换时跟随系统变化。
+
 **交互**：入场动画、Hero 错峰、主题切换 0.4s 过渡、阅读进度条、回到顶部、Tab hash 路由。
+
+**HTML 排版**：`index.htm` 统一 tab 缩进，属性续行多一级，`script` / `style` / 注释块内部原样保留。
 
 完整设计规范与配色变量见 **[MAINTENANCE.md](./MAINTENANCE.md#关键设计约定)**。
 
