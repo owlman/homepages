@@ -228,6 +228,8 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 - **阅读进度条**：顶部 3px 渐变细线（`#readingProgress`）
 - **回到顶部**：滚动 > 400px 时显示
 - **Tab hash 路由**：URL `#works-original` / `#works-translation` 直接激活对应 Tab
+- **只给可点击元素加 hover**：`.skill-tag`（专长标签）、`.interest-icon`（兴趣图标）都是静态展示，不要加 hover 变色 / 缩放，否则用户会以为能点
+- **移动端文章折叠**：`#posts-grid` 在 ≤767.98px 只显示前 5 篇（`posts-collapsed` 用 `:nth-child(n + 6)` 隐藏），`#postsMore` 按钮文案由 JS 注入为「展开其余 N 篇」，点击展开后按钮自行隐藏；桌面端按钮始终隐藏（`.posts-more-wrap` 默认 `display:none`）
 
 ## 关键文件说明
 
@@ -288,6 +290,11 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 > RSS 另有一处文字入口：页脚快速导航「RSS」链接（`<a href="/feed.xml" type="application/rss+xml">`），同时 `<head>` 里有 `<link rel="alternate" type="application/rss+xml">`，供阅读器自动发现。
 
 新增条目：到 simple-icons CDN 下载对应 `.svg`，提取 `<path d="...">` 内联为 `<symbol id="i-xxx">`，再在 `data/social-links.json` 加一项（id 必须与 symbol 一致）。
+
+## 侧栏外链图标约定
+
+侧栏「常去社区」的 6 个外链（异步社区 / 哔哩哔哩 / YouTube / CSDN / 博客园 / 知乎）统一用 `#i-external`（Bootstrap Icons `box-arrow-up-right`），表示「点了会离开本站」。
+这几项是跳转、不是折叠，历史上一度误用 `#i-chevron-right`，会让用户以为可以展开下级菜单。
 
 ## 易踩坑点
 
@@ -383,6 +390,7 @@ foreach ($id in $ids) {
 | 2026-07 | 工程改善：theme-color 统一 / og:image 尺寸 / 文章按钮去内联样式 / 代表作双列 / JSON-LD 动态注入 / CSS 过渡变量 DRY |
 | 2026-07 | `posts.schema.json` 新增 `summary` 可选字段；`fetch_posts.py` 新增 `--summary` 摘要抓取 |
 | 2026-07 | 新增 `tools/build_feed.py` 从 posts.json 生成 Atom feed（`feed.xml`） |
+| 2026-12 | 第八轮：深色模式 Hero 提亮（`#1b1f25 → #262b34`，导航同色）并加 1px 内阴影高光，解决首屏与正文糊成一片；移动端近期文章只展示 5 篇 + 「展开其余 N 篇」；侧栏「常去社区」chevron 换外链箭头；「联系我：」去冒号；Hero 第三项统计改「20 / 年从业」与其他两项结构一致；移除 `.skill-tag`/`.interest-icon` 的 hover 反馈；文章标题「系列名：主题」拆成 chip + 主题 |
 
 ## 评估工具
 

@@ -204,8 +204,9 @@
 			<symbol id="i-arrow-up" viewBox="0 0 16 16">
 				<path d="M8 12a.5.5 0 0 0 .5-.5V5.707l2.146 2.147a.5.5 0 0 0 .708-.708l-3-3a.5.5 0 0 0-.708 0l-3 3a.5.5 0 1 0 .708.708L7.5 5.707V11.5a.5.5 0 0 0 .5.5" />
 			</symbol>
-			<symbol id="i-chevron-right" viewBox="0 0 16 16">
-				<path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z" />
+			<symbol id="i-external" viewBox="0 0 16 16">
+				<path d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z" />
+				<path d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z" />
 			</symbol>
 		</svg>
 
@@ -279,7 +280,7 @@
 				<div class="hero-stats">
 					<div class="hero-stat"><span class="hero-stat-num">15</span><span class="hero-stat-label">部作品</span></div>
 					<div class="hero-stat"><span class="hero-stat-num">92万+</span><span class="hero-stat-label">字</span></div>
-					<div class="hero-stat"><span class="hero-stat-num">20年</span><span class="hero-stat-label">深耕</span></div>
+					<div class="hero-stat"><span class="hero-stat-num">20</span><span class="hero-stat-label">年从业</span></div>
 				</div>
 				<div class="hero-cta">
 					<a class="btn-accent" href="#works">浏览作品</a>
@@ -339,12 +340,12 @@
 							</ul>
 							<p class="sub-heading">常去社区</p>
 							<ul class="side-nav">
-								<li><a target="_blank" rel="noopener noreferrer" href="https://www.epubit.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>异步社区</a></li>
-								<li><a target="_blank" rel="noopener noreferrer" href="https://www.bilibili.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>哔哩哔哩</a></li>
-								<li><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>YouTube</a></li>
-								<li><a target="_blank" rel="noopener noreferrer" href="https://www.csdn.net/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>CSDN</a></li>
-								<li><a target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>博客园</a></li>
-								<li><a target="_blank" rel="noopener noreferrer" href="https://www.zhihu.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-chevron-right" /></svg>知乎</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.epubit.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-external" /></svg>异步社区</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.bilibili.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-external" /></svg>哔哩哔哩</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-external" /></svg>YouTube</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.csdn.net/"><svg class="nav-icon" aria-hidden="true"><use href="#i-external" /></svg>CSDN</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-external" /></svg>博客园</a></li>
+								<li><a target="_blank" rel="noopener noreferrer" href="https://www.zhihu.com/"><svg class="nav-icon" aria-hidden="true"><use href="#i-external" /></svg>知乎</a></li>
 							</ul>
 						</div>
 					</div>
@@ -460,6 +461,10 @@
 						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
 						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
 					</div>
+					<div class="posts-more-wrap">
+						<button class="btn-outline-surface" id="postsMore" type="button"
+							aria-controls="posts-grid" aria-expanded="false">展开更多文章</button>
+					</div>
 					<noscript>
 						<p class="text-center mt-3 mb-0">
 							文章列表需要启用 JavaScript。你也可以直接访问
@@ -476,7 +481,7 @@
 			<!-- 联系 -->
 			<section class="section container reveal" id="contact">
 				<article class="content-card contact-card">
-					<h2 class="content-heading d-inline-block">联系我：</h2>
+					<h2 class="content-heading">联系我</h2>
 					<p class="contact-desc">
 						如果您有任何问题或建议，或者想和我交流，请随时通过以下方式联系我。
 					</p>

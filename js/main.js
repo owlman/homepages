@@ -82,6 +82,28 @@
 		});
 	}
 
+	// 把「系列名：主题」拆成 { series, main }，列表里系列名单独用 chip 呈现
+	function splitPostTitle(title) {
+		var raw = String(title || "").trim();
+		var idx = -1;
+		for (var i = 0; i < raw.length; i++) {
+			if (raw.charAt(i) === "：" || raw.charAt(i) === ":") {
+				idx = i;
+				break;
+			}
+		}
+		// 冒号来得太早或太晚都不像「系列名」，避免误拆普通标题
+		if (idx < 2 || idx > 14) {
+			return { series: "", main: raw };
+		}
+		var series = raw.slice(0, idx).trim();
+		var main = raw.slice(idx + 1).trim();
+		if (!series || !main) {
+			return { series: "", main: raw };
+		}
+		return { series: series, main: main };
+	}
+
 	function renderGrid(el, list) {
 		el.innerHTML = list
 			.map(function (b) {
@@ -182,6 +204,38 @@
 		}
 	}
 
+	// 移动端文章列表只展示前 5 篇，按钮展开剩余部分
+	function initPostsCollapse(grid, total) {
+		var wrap = document.querySelector(".posts-more-wrap");
+		var btn = document.getElementById("postsMore");
+		if (!wrap || !btn || total <= 5) {
+			return;
+		}
+		var mq = window.matchMedia("(max-width: 767.98px)");
+		wrap.classList.add("is-ready");
+		// 按钮文案带出剩余篇数，比「更多」明确
+		btn.textContent = "展开其余 " + (total - 5) + " 篇";
+		if (mq.matches) {
+			grid.classList.add("posts-collapsed");
+		}
+		btn.addEventListener("click", function () {
+			grid.classList.remove("posts-collapsed");
+			wrap.classList.remove("is-ready");
+			btn.setAttribute("aria-expanded", "true");
+		});
+		var onChange = function () {
+			if (!mq.matches) {
+				grid.classList.remove("posts-collapsed");
+				wrap.classList.remove("is-ready");
+			}
+		};
+		if (mq.addEventListener) {
+			mq.addEventListener("change", onChange);
+		} else if (mq.addListener) {
+			mq.addListener(onChange);
+		}
+	}
+
 	function loadPosts() {
 		var grid = document.getElementById("posts-grid");
 		if (!grid) {
@@ -194,7 +248,11 @@
 			.then(function (posts) {
 				grid.innerHTML = posts
 					.map(function (p) {
-						var t = escapeHtml(p.title);
+						var parts = splitPostTitle(p.title);
+						var t = escapeHtml(parts.main);
+						var series = parts.series
+							? '<span class="post-card-series">' + escapeHtml(parts.series) + "</span>"
+							: "";
 						var d = p.date || "";
 						var s = p.summary
 							? '<p class="post-card-summary">' + escapeHtml(p.summary) + "</p>"
@@ -204,6 +262,7 @@
 							'<a class="post-card" target="_blank" rel="noopener noreferrer" href="' +
 							escapeHtml(p.url) +
 							'">' +
+							series +
 							'<h3 class="post-card-title">' +
 							t +
 							"</h3>" +
@@ -215,6 +274,7 @@
 						);
 					})
 					.join("");
+				initPostsCollapse(grid, posts.length);
 			})
 			.catch(function (err) {
 				console.error("加载 posts.json 失败:", err);

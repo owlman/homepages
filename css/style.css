@@ -66,9 +66,9 @@
     --tw-accent-solid-hover: #d4bd97;
     --tw-on-solid: #15171a;
     --tw-border: #3a3f47;
-    --tw-nav-bg: #15171a;
-    --tw-hero-bg-top: #15171a;
-    --tw-hero-bg-bottom: #1e2126;
+    --tw-nav-bg: #1b1f25;
+    --tw-hero-bg-top: #1b1f25;
+    --tw-hero-bg-bottom: #262b34;
     --tw-hero-accent: #d4bd97;
     --tw-code-bg: #2d323b;
     --tw-heading: #e6ddd0;
@@ -227,12 +227,6 @@ html {
     height: 24px;
     fill: var(--tw-accent);
     opacity: 0.8;
-    transition: opacity 0.2s, transform 0.2s;
-}
-
-.interest-icon:hover {
-    opacity: 1;
-    transform: scale(1.1);
 }
 
 .side-nav {
@@ -459,6 +453,8 @@ html {
     text-align: center;
     position: relative;
     overflow: hidden;
+    /* 深色模式下首屏与正文亮度接近，用一条内阴影标出分界 */
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
     animation: heroFadeIn 0.8s ease forwards;
 }
 
@@ -697,12 +693,6 @@ html {
     border-radius: 4px;
     font-size: 0.85rem;
     font-weight: 500;
-    transition: background 0.2s, color 0.2s;
-}
-
-.skill-tag:hover {
-    background: var(--tw-accent);
-    color: #fff;
 }
 
 /* ---------- 荣誉时间线 ---------- */
@@ -775,6 +765,19 @@ html {
     color: var(--tw-text);
 }
 
+/* 文章系列名（如「AI 学习笔记」）从标题里提出来，用小 chip 标示 */
+.post-card-series {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    color: var(--tw-accent);
+    border: 1px solid var(--tw-border);
+    border-radius: 3px;
+    padding: 1px 7px;
+    margin-bottom: 0.5rem;
+}
+
 .post-card-title {
     font-family: var(--font-serif);
     font-weight: 700;
@@ -788,6 +791,29 @@ html {
     padding-top: 0.6rem;
     font-size: 0.85rem;
     color: var(--tw-accent);
+}
+
+/* ---------- 近期文章：移动端只展示前 5 篇 ---------- */
+.posts-more-wrap {
+    display: none;
+    text-align: center;
+    margin-top: 1.2rem;
+}
+
+@media (max-width: 767.98px) {
+    .posts-more-wrap.is-ready {
+        display: block;
+    }
+
+    .posts-collapsed > .col:nth-child(n + 6) {
+        display: none;
+    }
+
+    .posts-more-wrap .btn-outline-surface {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
 }
 
 .post-card-date {
