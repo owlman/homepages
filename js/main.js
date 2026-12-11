@@ -63,7 +63,6 @@
 		loadBooks();
 		loadPosts();
 		renderSocial();
-		initShareLinks();
 		initReveal();
 		initBackToTop();
 		initReadingProgress();
@@ -380,24 +379,6 @@
 		);
 		sections.forEach(function (pair) {
 			observer.observe(pair.section);
-		});
-	}
-
-	/* ---------- 分享链接：运行时写入当前页面地址与标题 ---------- */
-	function initShareLinks() {
-		var links = document.querySelectorAll("[data-share]");
-		if (!links.length) {
-			return;
-		}
-		var url = encodeURIComponent(window.location.href);
-		var title = encodeURIComponent(document.title);
-		links.forEach(function (el) {
-			var href = el.getAttribute("href") || "";
-			href = href.replace(/([?&]url=)[^&]*/, "$1" + url);
-			if (el.getAttribute("data-share") === "weibo") {
-				href = href.replace(/([?&]title=)[^&]*/, "$1" + title);
-			}
-			el.setAttribute("href", href);
 		});
 	}
 

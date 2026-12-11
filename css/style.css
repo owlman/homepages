@@ -416,7 +416,7 @@ html {
         line-height: 1.85;
     }
 
-    /* 移动端侧边栏压缩：保留「分享本页」入口，其余小节照旧 */
+    /* 移动端侧边栏压缩：小节间距收紧，其余排版照旧 */
     .sidebar-card {
         padding: 1rem !important;
     }
@@ -868,12 +868,6 @@ html {
     line-height: 1.4;
     justify-self: start;
     align-self: center;
-}
-
-.contact-note {
-    margin: 1.2rem 0 0;
-    font-size: 0.9rem;
-    color: var(--tw-muted);
 }
 
 .contact-signoff {
