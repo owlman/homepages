@@ -227,61 +227,8 @@ html {
 }
 
 /* ---------- 书籍展示 ---------- */
-.book-cover {
-    max-width: 190px;
-    width: 100%;
-    height: auto;
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    transition: transform 0.3s, box-shadow 0.3s;
-}
-
-.book-cover-link:hover .book-cover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-}
-
-.book-title {
-    font-family: var(--font-serif);
-    font-size: 1.3rem;
-    font-weight: 700;
-    margin-bottom: 0.4rem;
-}
-
-.book-meta {
-    font-size: 0.9rem;
-    color: var(--tw-muted);
-    margin-bottom: 1rem;
-}
-
-.shop-badge {
-    display: inline-block;
-    padding: 4px 14px;
-    background: var(--tw-code-bg);
-    border-radius: 4px;
-    color: var(--tw-accent);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 500;
-    margin-right: 6px;
-    transition: background 0.2s, color 0.2s;
-}
-
-.shop-badge:hover {
-    background: var(--tw-accent);
-    color: #fff;
-}
-
-.book-desc {
-    border-left: 3px solid var(--tw-accent);
-    padding-left: 1rem;
-    font-size: 0.95rem;
-    color: var(--tw-text);
-}
-
-.book-desc p {
-    margin-bottom: 0.6rem;
-}
+/* 说明：旧的 .book-cover / .book-title / .book-meta / .shop-badge / .book-desc
+   属于「封面 + 描述 + 购买徽章」的老版卡片布局，已被 .book-thumb 网格取代，故移除。 */
 
 /* ---------- 作品分类 Tab ---------- */
 .works-tabs {
@@ -337,7 +284,7 @@ html {
 
 .book-thumb img {
     width: 100%;
-    max-width: 200px;
+    max-width: 100%;
     aspect-ratio: 3 / 4;
     object-fit: contain;
     height: auto;
@@ -398,10 +345,6 @@ html {
     line-height: 1.75;
 }
 
-.content-card .book-desc p {
-    max-width: none;
-}
-
 .sub-heading {
     font-family: var(--font-serif);
     font-weight: 700;
@@ -424,16 +367,6 @@ html {
 @media (max-width: 767.98px) {
     .content-card {
         padding: 1.2rem;
-    }
-
-    .book-desc {
-        border-left: none;
-        padding-left: 0;
-    }
-
-    .book-cover {
-        max-width: 160px;
-        margin: 0 auto 1rem;
     }
 
     .content-card p {
@@ -476,7 +409,7 @@ html {
 .hero {
     background: linear-gradient(180deg, #111318 0%, var(--tw-nav-bg) 100%);
     color: #fff;
-    padding: 3.5rem 0 2.5rem;
+    padding: 2.4rem 0 1.8rem;
     text-align: center;
     position: relative;
     overflow: hidden;
@@ -504,8 +437,8 @@ html {
 }
 
 .hero-avatar {
-    width: clamp(80px, 12vw, 120px);
-    height: clamp(80px, 12vw, 120px);
+    width: clamp(72px, 9.5vw, 104px);
+    height: clamp(72px, 9.5vw, 104px);
     border-radius: 50%;
     object-fit: cover;
     padding: 5px;
@@ -519,9 +452,9 @@ html {
 .hero-name {
     font-family: var(--font-serif);
     font-weight: 700;
-    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-size: clamp(1.8rem, 4.4vw, 2.5rem);
     letter-spacing: clamp(1px, 0.3vw, 2px);
-    margin: 1rem 0 0.25rem;
+    margin: 0.7rem 0 0.2rem;
     position: relative;
     z-index: 1;
     animation: heroSlideUp 0.5s 0.15s ease both;
@@ -538,21 +471,12 @@ html {
     animation: heroSlideUp 0.5s 0.25s ease both;
 }
 
-.hero-sub {
-    color: rgba(255, 255, 255, 0.65);
-    font-size: 0.9rem;
-    margin-bottom: 1.5rem;
-    position: relative;
-    z-index: 1;
-    animation: heroSlideUp 0.5s 0.3s ease both;
-}
-
 .hero-cta {
     display: flex;
     gap: 0.8rem;
     justify-content: center;
     flex-wrap: wrap;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.1rem;
     position: relative;
     z-index: 1;
     animation: heroSlideUp 0.5s 0.35s ease both;
@@ -657,7 +581,7 @@ html {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.2rem;
     position: relative;
     z-index: 1;
     animation: heroSlideUp 0.5s 0.35s ease both;
@@ -891,37 +815,10 @@ html {
     line-height: 1.4;
 }
 
-.contact-social {
-    display: flex;
-    gap: 0.8rem;
-    justify-content: center;
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.contact-social a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--tw-code-bg);
-    color: var(--tw-accent);
-    transition: background 0.2s, color 0.2s, transform 0.2s;
-}
-
-.contact-social a:hover {
-    background: var(--tw-accent);
-    color: #fff;
-    transform: translateY(-3px);
-}
-
-.contact-social .brand-icon {
-    width: 20px;
-    height: 20px;
-    fill: currentColor;
+.contact-note {
+    margin: 1.2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--tw-muted);
 }
 
 .contact-signoff {
@@ -1228,11 +1125,6 @@ input:focus-visible {
     .skeleton-book,
     .skeleton-book-title {
         display: none !important;
-    }
-
-    .book-cover {
-        background: #fff !important;
-        border: 1px solid #ddd !important;
     }
 
     .footer {

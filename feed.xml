@@ -12,59 +12,69 @@
     <link href="https://www.cnblogs.com/owlman/p/23881144" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/23881144</id>
     <updated>2026-12-05T00:00:00Z</updated>
+    <summary>这篇笔记对应的是《关于 AI 的学习路线图》一文中所规划的第四阶段，记录的是我尝试使用 AI Agent 工具对现有项目进行重构的实验过程，以及在该过程中所获得的心得体会。这些内容也将成为我 AI 系列笔记的一部分，被存储在我 GitHub 上的计算机学习笔记库中，并予以长期维护。</summary>
   </entry>
   <entry>
     <title>AI 学习笔记：Transformer 架构详解</title>
     <link href="https://www.cnblogs.com/owlman/p/23628518" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/23628518</id>
     <updated>2026-11-11T00:00:00Z</updated>
+    <summary>这篇笔记对应的是《关于 AI 的学习路线图》一文中所规划的第二个学习阶段，主要讨论深度神经网络的具体实现架构。在该讨论过程中，我会以 Transformer 为例，详细介绍神经网络究竟是如何通过具体的程序结构来处理序列数据的。同样的，这些内容也将成为我的 AI 系列笔记的一部分，</summary>
   </entry>
   <entry>
     <title>NeoVim 使用笔记</title>
     <link href="https://www.cnblogs.com/owlman/p/23077541" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/23077541</id>
     <updated>2026-09-22T00:00:00Z</updated>
+    <summary>这篇笔记用于记录本人在使用 Neovim 这款文本编辑器过程中的心得体会，存储于个人的计算机专业笔记库 中并长期维护。 2026-09 大更新 自 2020 年首次撰写这篇笔记以来，它所涉及的工具链已经迭代了好几代，本轮修改将针对这些变化进行一次技术同步，</summary>
   </entry>
   <entry>
     <title>Ninja 使用笔记</title>
     <link href="https://www.cnblogs.com/owlman/p/22863314" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/22863314</id>
     <updated>2026-09-06T00:00:00Z</updated>
+    <summary>这篇笔记是《Makefile 使用笔记》的姊妹篇，将用于记录本人在使用 Ninja 这款项目构建工具过程中所记录的心得体会，它侧重于 Ninja 在现代 C/C++ 工程中的实际使用方式。具体内容包括以 CMake 为元构建系统时所生成的build.ninja文件的逐段解析思路，</summary>
   </entry>
   <entry>
     <title>AI 学习笔记：LLM 的微调实验</title>
     <link href="https://www.cnblogs.com/owlman/p/22806036" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/22806036</id>
     <updated>2026-09-02T00:00:00Z</updated>
+    <summary>这篇笔记对应的是《关于 AI 的学习路线图》一文中所规划的第三个学习阶段。其中记录了我尝试在个人开发环境中对一款轻量型的 LLM 进行微调的实验过程，以及个人在该过程中所获得的心得体会。同样的，这些内容也将成为我 AI 系列笔记的一部分，被存储在本人 Github 上的计算机学习笔记库中，</summary>
   </entry>
   <entry>
     <title>AI 学习笔记：关于机器恐惧症的个人观点汇总</title>
     <link href="https://www.cnblogs.com/owlman/p/22453671" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/22453671</id>
     <updated>2026-08-13T00:00:00Z</updated>
+    <summary>近几年，似乎机器智能在媒体上越来越火，其原因在于 Google、OpenAI、Anthropic 这些公司先后在该领域得到了很好的进展，这原本大体上是一件好事。但由于汽车驾驶、围棋、编程、写作等在过去被想当然地认为这是人类的专属领域接连被突破，让一些人得了 &quot;机器恐惧症&quot;，</summary>
   </entry>
   <entry>
     <title>AI 学习笔记：补充 OpenClaw</title>
     <link href="https://www.cnblogs.com/owlman/p/21727495" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/21727495</id>
     <updated>2026-07-21T00:00:00Z</updated>
+    <summary>尽管，我已经在之前的 Agent 系列笔记中介绍过了 OpenClaw 中的一些通用于所有 Agent 的使用方法，但为了让这个笔记库中记录的知识更为系统，我决定再写一篇补充性的笔记，用于记录那些独属于 OpenClaw 的使用经验，并予以长期维护。</summary>
   </entry>
   <entry>
     <title>AI 学习笔记： 深度学习的训练与评估</title>
     <link href="https://www.cnblogs.com/owlman/p/21647666" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/21647666</id>
     <updated>2026-07-19T00:00:00Z</updated>
+    <summary>这篇笔记对应的是《关于 AI 的学习路线图》一文中所规划的第二个学习阶段。其中记录了我对深度学习训练过程的具体理解：从损失函数到优化器，再到训练动态学、训练诊断与调优策略。同样的，这些内容也将成为我 AI 系列笔记的一部分，被存储在本人 Github 上的 计算机学习笔记库 中，并予以长期维护。</summary>
   </entry>
   <entry>
     <title>AI 学习笔记：基于美国现状的 AI 行业观察</title>
     <link href="https://www.cnblogs.com/owlman/p/21242292" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/21242292</id>
     <updated>2026-07-08T00:00:00Z</updated>
+    <summary>这篇笔记记录了 Palantir 的 CEO，Alex Karp 对美国当前 AI 公司估值模式的批评，以及我基于他的观点所展开的个人行业观察。 Alex Karp 的观点 这篇笔记要讨论的相关观点来自 Alex Karp 于 2026 年 7 月在 CNBC 上电视直播时发表的言论，</summary>
   </entry>
   <entry>
     <title>AI 学习笔记：研究方法的演变</title>
     <link href="https://www.cnblogs.com/owlman/p/21003594" rel="alternate" type="text/html" />
     <id>https://www.cnblogs.com/owlman/p/21003594</id>
     <updated>2026-07-01T00:00:00Z</updated>
+    <summary>这篇笔记对应的是我在《关于 AI 的学习路线图》中所规划的第一个学习阶段。其中记录了我对 AI 研究方法及其背后数学模型的理解，以及对 AI 能力边界所展开的分析。同样的，这些内容也将成为我 AI 系列笔记的一部分，被存储在本人 Github 上的计算机学习笔记库中，并予以长期维护。</summary>
   </entry>
 </feed>

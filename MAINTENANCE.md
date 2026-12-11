@@ -126,6 +126,8 @@ python tools/fetch_posts.py --url <URL>  # 自定义博客首页
 python tools/fetch_posts.py --summary    # 同时抓取每篇文章的正文摘要（较慢但丰富卡片展示）
 ```
 
+> 摘要清洗：`fetch_posts.py` 会把正文首段里的 Obsidian 标记（`[!NOTE]` 等 callout、`[[wiki 链接]]`）与 markdown 残留（`#` `*` `_`）清掉，并去掉开头的「笔记说明」套话，避免摘要里出现 `[[关于 AI 的学习路线图]]` 这类内部语法。
+
 或者一次性"抓取 + 校验"：`python tools/play_owlman.py --fetch --skip-live` —— `play_owlman.py` 会先调用 `fetch_posts.py` 再跑 schema 校验。
 
 抓完 `posts.json` 后，还要把新文章写进 `index.htm` 的 JSON-LD `BlogPosting` 列表（SEO 声明用，首页卡片列表则由 `js/main.js` 读 `posts.json` 渲染）：
@@ -143,11 +145,12 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 {
   "title": "文章标题",
   "url": "https://www.cnblogs.com/owlman/p/12345",
-  "date": "2026-07-08"
+  "date": "2026-07-08",
+  "summary": "可选，文章卡片里显示的两行摘要"
 }
 ```
 
-`date` 必填，文章卡片会显示。
+`date` 必填，文章卡片会显示；`summary` 可选（有则卡片显示两行摘要，CSS 用 `-webkit-line-clamp: 2` 截断）。
 
 ### 修改个人简介 / 荣誉 / 技能
 
@@ -159,7 +162,9 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 
 ### 修改购买链接
 
-代表作卡片（`index.htm` 搜索 `JavaScript 全栈开发`）的 `.shop-badge` 区，目前有 `异步社区` + `当当网` + `京东` 三个链接，按 `<!-- 顺序：异步社区 → 当当网 → 京东 -->` 这种"出版社 → 综合电商 → 自营电商"的逻辑排列。每个 badge 都是 `<a class="shop-badge" target="_blank" rel="noopener noreferrer" href="...">text</a>` 形态，**京东链接必须去掉推广追踪参数**（`extension_id` / `jd_pop` / `abt`），只留商品页主体 `https://item.jd.com/<id>.html`，避免把联盟账号标识暴露到公开仓库的 commit 历史里。
+> 2026-12 起：代表作卡片已改为「封面 + 标题」的 `.book-thumb` 网格，旧的 `.shop-badge`（异步社区 / 当当网 / 京东）购买徽章区与其样式一并移除，当前页面不含任何电商链接。
+
+如需重新加入购买入口，请使用纯商品页链接：**京东链接必须去掉推广追踪参数**（`extension_id` / `jd_pop` / `abt`），只留商品页主体 `https://item.jd.com/<id>.html`，避免把联盟账号标识暴露到公开仓库的 commit 历史里。
 
 ### 修改联系区邮箱
 
@@ -171,8 +176,8 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 
 ### 修改社交链接
 
-**两处展示位置**，顺序必须保持一致（QQ → GitHub → 码云 → 微博 → 豆瓣 → X → Facebook）：
-- Hero 区（`index.htm` 搜索 `class="hero-social"`）
+**两处展示位置**，语义分工（QQ → GitHub → 码云 → 微博 → 豆瓣 → X → Facebook）：
+- Hero 区（`index.htm` 搜索 `class="hero-social"`）—— 图标条，**唯一的社交图标入口**
 - 联系区（搜索 `class="contact-social"`）
 
 图标定义在 SVG sprite 顶部（搜索 `<svg xmlns`）。新增图标：到 simple-icons CDN 下载对应 `.svg`，提取 `<path d="...">` 内联为 `<symbol id="i-xxx">`。
@@ -253,9 +258,11 @@ IIFE 形式，关键函数：
 
 ## 社交图标顺序约定
 
-**数据源**：`data/social-links.json` 是社交图标的唯一数据源；`js/main.js` 的 `renderSocial()` 会把同一份 JSON 渲染到 Hero（`#hero-social`）和联系区（`#contact-social`）。修改顺序只需编辑该 JSON，不要在 `index.htm` 中重复维护——空 `<ul>` 占位即可。
+**数据源**：`data/social-links.json` 是社交图标的唯一数据源；`js/main.js` 的 `renderSocial()` 把它渲染到 Hero（`#hero-social`）。修改顺序只需编辑该 JSON，不要在 `index.htm` 中重复维护——空 `<ul>` 占位即可。
 
-**统一顺序**（Hero 与联系区必须一致，由 JSON 决定）：
+> 2026-12 起：联系区的重复图标条（`#contact-social`）已删除，社交入口唯一化——图标只在 Hero 出现，侧栏「网际存在」保留带文字说明的链接（便于说明用途），联系区改为一句引导文案。
+
+**图标顺序**（由 JSON 决定）：
 1. QQ 邮箱（mailto）
 2. GitHub
 3. 码云
@@ -278,7 +285,7 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 6. **CNAME 文件**：保持不变（`www.owlman.cn`），删除会导致域名失效。
 7. **本地测试 CSS 修改**：浏览器可能缓存旧 CSS，刷新时**加查询参数**（如 `index.htm?v=2`）强制重新加载，避免看到陈旧版本误导。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
-9. **社交图标顺序**：Hero 和联系区两处必须保持完全一致。
+9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`）；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。
 10. **`tools/check.sh` 静默跳过 schema 校验**：未安装 `jsonschema` 时，`books.json` / `posts.json` / `data/social-links.json` 三项 schema 校验会被 `[SKIP]` 跳过，不报错但也不校验。新工作区先 `pip install -r requirements-dev.txt` 再跑 `check.sh` 才能完整生效。
 
 ## 数据获取小贴士
@@ -342,11 +349,12 @@ foreach ($id in $ids) {
 | 2026-07 | 统一书籍封面命名（OpenClaw 改为豆瓣 ID `38549104.webp`） |
 | 2026-07 | 引入 `tools/play_owlman.py` 作为项目专用评估工具（Playwright 抓取 + JSON Schema 校验 + 报告输出） |
 | 2026-07 | 引入 `tools/fetch_posts.py` 抓取博客园首页同步 `posts.json`，`play_owlman.py --fetch` 一键串起抓取+校验 |
-| 2026-07 | 代表作新增京东购买链接（异步社区 → 当当网 → 京东） |
+| 2026-07 | 代表作新增京东购买链接（异步社区 → 当当网 → 京东，后于 2026-12 随旧卡片布局移除） |
 | 2026-07 | 清理 `.gitignore` Eclipse/JDT/CDT 模板残留，仅保留项目相关条目 |
 | 2026-07 | 引入 `tools/build_sitemap.py` 从 books/posts 合成 sitemap.xml（26 URL），`play_owlman.py` 内建一致性校验 |
 | 2026-07 | 引入 `tools/build_jsonld.py` 从 books.json 生成 JSON-LD Books 列表（消除 15 本书的双源 drift），`check.sh` 加校验 |
 | 2026-12 | 同步博客园最新 10 篇（2026-07-01 ~ 2026-12-05）；新增 `tools/sync_jsonld_posts.py` 同步 `index.htm` 的 JSON-LD `BlogPosting` 列表（合并历史条目、按 URL 去重） |
+| 2026-12 | P1 批次：文章卡片加摘要（`fetch_posts.py --summary` + 摘要清洗）、社交入口唯一化（图标只在 Hero）、清理 `.book-cover`/`.shop-badge`/`.book-desc`/`.contact-social` 等死 CSS、Hero 首屏压缩、代表作封面填满列宽 |
 | 2026-12 | 首页可用性修复：`.reveal` 默认可见（仅 `.js` 环境隐藏）、新增 `@media print` 打印样式（白底、隐藏导航/骨架屏、展开入场动画）、分享链接改为运行时注入当前 URL（twitter.com → x.com）、Hero 统计条改竖线分隔与三列网格、移动端侧栏资料改两列栅格并保留「分享本页」入口 |
 | 2026-07 | 字体本地化：Noto Serif SC 子集化到 633 CJK + 52 Latin 字符，woff2 存放 `vendor/fonts/`，告别 Google Fonts CDN |
 | 2026-07 | 修复 HTML skill-tag 与 JSON-LD knowsAbout 字面不一致（`AI / Agent` → `AI 与 Agent`） |

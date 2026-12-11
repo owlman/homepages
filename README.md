@@ -55,7 +55,7 @@ homepages/
 ├── js/
 │   └── main.js            # 主题切换 / 数据加载 / 滚动动画 / Tab 路由
 ├── data/
-│   └── social-links.json  # 社交图标数据（驱动 Hero + 联系区两处展示）
+│   └── social-links.json  # 社交图标数据（驱动 Hero 图标条）
 ├── img/
 │   ├── me.png             # 头像
 │   ├── og-image.png       # OG / README 预览图
@@ -112,7 +112,7 @@ bash tools/install-hook.sh
 
 | 任务 | 入口 |
 | --- | --- |
-| 同步博客园最新文章 | `python tools/fetch_posts.py` |
+| 同步博客园最新文章（含摘要） | `python tools/fetch_posts.py --summary` |
 | 新增 / 修改一本书 | 编辑 `books.json` + 封面 WebP + `index.htm` JSON-LD |
 | 修改个人简介 / 技能 / 荣誉 | 直接编辑 `index.htm` 的 `#about` section |
 | 修改社交链接 | 编辑 `data/social-links.json` |

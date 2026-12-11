@@ -127,6 +127,24 @@ _SUMMARY_RE = re.compile(
 )
 _TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"\s+")
+# Obsidian callout 标记（[!NOTE] / [!IMPORTANT] ...）
+_CALLOUT_RE = re.compile(r"\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION|INFO)\]\s*")
+# Obsidian wiki 链接：[[目标|别名]] 或 [[目标]]
+_WIKI_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
+# 残留 markdown 标记
+_MD_RE = re.compile(r"[#*_>`~]+")
+# 摘要开头的套话
+_LEAD_RE = re.compile(r"^(?:笔记说明|笔记说明：|说明)\s*")
+
+
+def clean_summary(text: str) -> str:
+    """清洗正文首段：去掉 Obsidian 标记与 markdown 残留。"""
+    text = _CALLOUT_RE.sub("", text)
+    text = _WIKI_RE.sub(lambda m: (m.group(2) or m.group(1)).strip(), text)
+    text = _MD_RE.sub("", text)
+    text = _WS_RE.sub(" ", text).strip()
+    text = _LEAD_RE.sub("", text)
+    return text.strip()
 
 
 def extract_summary(post_url: str, max_chars: int = 150) -> str | None:
@@ -149,7 +167,7 @@ def extract_summary(post_url: str, max_chars: int = 150) -> str | None:
     if not m:
         return None
     text = _TAG_RE.sub("", m.group(1))
-    text = _WS_RE.sub(" ", text).strip()
+    text = clean_summary(text)
     if not text:
         return None
     if len(text) <= max_chars:
