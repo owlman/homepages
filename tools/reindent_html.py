@@ -3,6 +3,7 @@
 
 用法：
     python tools/reindent_html.py index.htm            # 直接原地重排
+    python tools/reindent_html.py index.htm --check    # 只检查缩进是否规范（不写文件）
     python tools/reindent_html.py index.htm --verify   # 重排后用 Playwright 校验 DOM 等价，不等价则回滚
 
 规则：
@@ -178,27 +179,36 @@ def verify_dom(root, original_text, new_text):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     do_verify = "--verify" in sys.argv
+    do_check = "--check" in sys.argv
     if not args:
         print(__doc__)
-        sys.exit(1)
+        return 1
     path = args[0]
     with open(path, encoding="utf-8") as f:
         original = f.read()
     new = reindent_text(original)
     if new == original:
         print("已经是规范的缩进，无需改动：", path)
-        return
+        return 0
+    if do_check:
+        print(
+            "[FAIL] 缩进需要整理：%s（运行 python tools/reindent_html.py %s）"
+            % (path, path),
+            file=sys.stderr,
+        )
+        return 1
     if do_verify:
         ok = verify_dom(os.path.dirname(os.path.abspath(path)) or ".", original, new)
         if ok is False:
             print("[FAIL] 重排前后 DOM 不等价，已回滚")
-            return
+            return 1
         if ok is None:
             print("[WARN] 未校验 DOM，直接写入")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(new)
     print("reindented", path)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

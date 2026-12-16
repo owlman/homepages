@@ -5,7 +5,7 @@
   python tools/fetch_posts.py --dry-run       # 只打印 JSON 到 stdout，不写文件
   python tools/fetch_posts.py --pages 2       # 抓首页 + 第 2 页（按发布时间并集去重）
   python tools/fetch_posts.py --url <URL>     # 自定义博客首页
-  python tools/fetch_posts.py --summary       # 抓取每篇文章摘要（需并发请求，较慢）
+  python tools/fetch_posts.py --summary       # 逐篇抓取文章摘要（较慢）
 
 依赖：requests（pyproject/requirements 视项目情况安装）
 """
@@ -17,6 +17,7 @@ import io
 import json
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 import requests
@@ -121,11 +122,6 @@ def fetch_all(blog_url: str, pages: int) -> list[dict]:
 # ---------------------------------------------------------------------------
 # 摘要提取
 # ---------------------------------------------------------------------------
-_SUMMARY_RE = re.compile(
-    r'<div\s+id="cnblogs_post_body"[^>]*>(.*?)</div>',
-    re.S,
-)
-_TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"\s+")
 # Obsidian callout 标记（[!NOTE] / [!IMPORTANT] ...）
 _CALLOUT_RE = re.compile(r"\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION|INFO)\]\s*")
@@ -135,6 +131,66 @@ _WIKI_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 _MD_RE = re.compile(r"[#*_>`~]+")
 # 摘要开头的套话
 _LEAD_RE = re.compile(r"^(?:笔记说明|笔记说明：|说明)\s*")
+
+# 截断摘要时优先在这些句末标点断开；逗号不断开，避免摘要以「，」结尾
+_SENTENCE_ENDS = "。！？；.!?;"
+_BLOCK_TAGS = {
+    "p", "br", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6",
+    "div", "blockquote", "pre", "tr", "td", "th",
+}
+
+
+class _PostBodyParser(HTMLParser):
+    """提取 <div id="cnblogs_post_body"> 内的纯文本（跳过 script/style）。"""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.found = False
+        self.done = False
+        self.depth = 0
+        self.skip_depth = 0
+        self.parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.done:
+            return
+        if not self.found:
+            if tag == "div" and dict(attrs).get("id") == "cnblogs_post_body":
+                self.found = True
+                self.depth = 1
+            return
+        if tag == "div":
+            self.depth += 1
+        if tag in ("script", "style"):
+            self.skip_depth += 1
+        if tag in _BLOCK_TAGS:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.done or not self.found:
+            return
+        if tag in ("script", "style") and self.skip_depth > 0:
+            self.skip_depth -= 1
+        if tag == "div":
+            self.depth -= 1
+            if self.depth == 0:
+                self.done = True
+        elif tag in _BLOCK_TAGS:
+            self.parts.append(" ")
+
+    def handle_data(self, data: str) -> None:
+        if self.found and not self.done and self.skip_depth == 0:
+            self.parts.append(data)
+
+    def text(self) -> str:
+        return "".join(self.parts)
+
+
+def _extract_body_text(page_html: str) -> str | None:
+    parser = _PostBodyParser()
+    parser.feed(page_html)
+    parser.close()
+    return parser.text() if parser.found else None
 
 
 def clean_summary(text: str) -> str:
@@ -163,21 +219,20 @@ def extract_summary(post_url: str, max_chars: int = 150) -> str | None:
     except requests.RequestException:
         return None
 
-    m = _SUMMARY_RE.search(resp.text)
-    if not m:
+    body = _extract_body_text(resp.text)
+    if body is None:
         return None
-    text = _TAG_RE.sub("", m.group(1))
-    text = clean_summary(text)
+    text = clean_summary(body)
     if not text:
         return None
     if len(text) <= max_chars:
         return text
-    # 截断到 max_chars，尽量在句号处断开
+    # 截断到 max_chars，优先在句号 / 问号 / 分号处断开
     truncated = text[:max_chars]
-    last_period = max(truncated.rfind("。"), truncated.rfind("，"), truncated.rfind("；"))
-    if last_period > max_chars // 2:
-        return truncated[: last_period + 1]
-    return truncated.rstrip("，。；、") + "……"
+    last_end = max(truncated.rfind(ch) for ch in _SENTENCE_ENDS)
+    if last_end > max_chars // 2:
+        return truncated[: last_end + 1]
+    return truncated.rstrip("，。；、,.;:： ") + "……"
 
 
 def attach_summaries(posts: list[dict]) -> None:

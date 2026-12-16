@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN" data-bs-theme="dark">
 	<head>
 		<meta charset="utf-8" />
@@ -26,6 +26,12 @@
 							? "light"
 							: "dark";
 				d.setAttribute("data-bs-theme", theme);
+				// 兜底：main.js 未能启动时移除 .js，让内容默认可见
+				setTimeout(function () {
+					if (!window.__owlmanBooted) {
+						d.classList.remove("js");
+					}
+				}, 2000);
 			})();
 		</script>
 
@@ -69,6 +75,14 @@
 
 		<link rel="stylesheet" href="vendor/bootstrap/css/bootstrap.min.css" />
 		<link rel="stylesheet" type="text/css" href="css/style.css" />
+		<noscript>
+			<style>
+				/* 无 JS：两个作品分类面板直接展示，隐藏需要脚本驱动的 Tab 按钮 */
+				.works-tabs { display: none; }
+				.tab-content > .tab-pane { display: block !important; opacity: 1 !important; }
+				.tab-pane + .tab-pane { margin-top: 1.5rem; }
+			</style>
+		</noscript>
 
 		<!-- Favicon -->
 		<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
@@ -274,7 +288,7 @@
 					height="128"
 					fetchpriority="high"
 					decoding="async"
-				/>
+					/>
 				<h1 class="hero-name">凌杰</h1>
 				<p class="hero-tagline">技术作家 · 译者 · AI Agent 实践者</p>
 				<div class="hero-stats">
@@ -286,7 +300,14 @@
 					<a class="btn-accent" href="#works">浏览作品</a>
 					<a class="btn-outline-accent" href="#contact">联系我</a>
 				</div>
-				<ul class="hero-social" id="hero-social"></ul>
+				<ul class="hero-social" id="hero-social">
+					<li><a href="https://x.com/lingjieowl" aria-label="推特" target="_blank" rel="noopener noreferrer"><svg class="brand-icon" aria-hidden="true"><use href="#i-x" /></svg></a></li>
+					<li><a href="https://github.com/owlman" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg class="brand-icon" aria-hidden="true"><use href="#i-github" /></svg></a></li>
+					<li><a href="mailto:owl2008@qq.com" aria-label="QQ 邮箱"><svg class="brand-icon" aria-hidden="true"><use href="#i-qqmail" /></svg></a></li>
+					<li><a href="https://www.douban.com/people/owlman/" aria-label="豆瓣" target="_blank" rel="noopener noreferrer"><svg class="brand-icon" aria-hidden="true"><use href="#i-douban" /></svg></a></li>
+					<li><a href="https://www.facebook.com/jie.owlman" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><svg class="brand-icon" aria-hidden="true"><use href="#i-facebook" /></svg></a></li>
+					<li><a href="/feed.xml" aria-label="RSS 订阅"><svg class="brand-icon" aria-hidden="true"><use href="#i-rss" /></svg></a></li>
+				</ul>
 			</div>
 		</section>
 
@@ -422,32 +443,28 @@
 					<div class="tab-content pt-3">
 						<div class="tab-pane fade show active" id="tab-original" role="tabpanel" aria-labelledby="tab-original-btn">
 							<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3" id="tab-original-grid">
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/38549104/" title="OpenClaw 快速上手：极简部署与实战"><span class="book-thumb-wrap"><img src="img/books/38549104.webp" alt="《OpenClaw 快速上手：极简部署与实战》封面" width="400" height="580" loading="lazy" /><span class="book-year">2026</span></span><span class="book-thumb-title">OpenClaw 快速上手：极简部署与实战</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/37533404/" title="HTML5 与 CSS3 网页设计项目教程"><span class="book-thumb-wrap"><img src="img/books/37533404.webp" alt="《HTML5 与 CSS3 网页设计项目教程》封面" width="373" height="531" loading="lazy" /><span class="book-year">2025</span></span><span class="book-thumb-title">HTML5 与 CSS3 网页设计项目教程</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/36374893/" title="Node.js 后端全程实战"><span class="book-thumb-wrap"><img src="img/books/36374893.webp" alt="《Node.js 后端全程实战》封面" width="400" height="513" loading="lazy" /><span class="book-year">2023</span></span><span class="book-thumb-title">Node.js 后端全程实战</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/35886403/" title="Vue.js 全平台前端实战"><span class="book-thumb-wrap"><img src="img/books/35886403.webp" alt="《Vue.js 全平台前端实战》封面" width="400" height="519" loading="lazy" /><span class="book-year">2022</span></span><span class="book-thumb-title">Vue.js 全平台前端实战</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/35493728/" title="JavaScript 全栈开发"><span class="book-thumb-wrap"><img src="img/books/35493728.webp" alt="《JavaScript 全栈开发》封面" width="400" height="502" loading="lazy" /><span class="book-year">2021</span></span><span class="book-thumb-title">JavaScript 全栈开发</span></a></div>
 							</div>
 						</div>
 						<div class="tab-pane fade" id="tab-translation" role="tabpanel" aria-labelledby="tab-translation-btn">
 							<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3" id="tab-translation-grid">
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
-								<div class="col"><div class="skeleton-book"></div><div class="skeleton-book-title"></div></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/27057666/" title="NLTK 基础教程"><span class="book-thumb-wrap"><img src="img/books/27057666.webp" alt="《NLTK 基础教程》封面" width="400" height="546" loading="lazy" /><span class="book-year">2020</span></span><span class="book-thumb-title">NLTK 基础教程</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/34711734/" title="C++ 程序设计"><span class="book-thumb-wrap"><img src="img/books/34711734.webp" alt="《C++ 程序设计》封面" width="400" height="562" loading="lazy" /><span class="book-year">2019</span></span><span class="book-thumb-title">C++ 程序设计</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/26967729/" title="Git 学习指南"><span class="book-thumb-wrap"><img src="img/books/26967729.webp" alt="《Git 学习指南》封面" width="400" height="514" loading="lazy" /><span class="book-year">2019</span></span><span class="book-thumb-title">Git 学习指南</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/26699412/" title="Python 算法教程"><span class="book-thumb-wrap"><img src="img/books/26699412.webp" alt="《Python 算法教程》封面" width="400" height="503" loading="lazy" /><span class="book-year">2016</span></span><span class="book-thumb-title">Python 算法教程</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/26302623/" title="JavaScript 面向对象编程指南（第 2 版）"><span class="book-thumb-wrap"><img src="img/books/26302623.webp" alt="《JavaScript 面向对象编程指南（第 2 版）》封面" width="400" height="503" loading="lazy" /><span class="book-year">2015</span></span><span class="book-thumb-title">JavaScript 面向对象编程指南（第 2 版）</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/25730129/" title="HTML5 和 CSS3 快速参考"><span class="book-thumb-wrap"><img src="img/books/25730129.webp" alt="《HTML5 和 CSS3 快速参考》封面" width="400" height="496" loading="lazy" /><span class="book-year">2015</span></span><span class="book-thumb-title">HTML5 和 CSS3 快速参考</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/25908396/" title="元素模式"><span class="book-thumb-wrap"><img src="img/books/25908396.webp" alt="《元素模式》封面" width="400" height="511" loading="lazy" /><span class="book-year">2014</span></span><span class="book-thumb-title">元素模式</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/21372235/" title="JavaScript 面向对象编程指南"><span class="book-thumb-wrap"><img src="img/books/21372235.webp" alt="《JavaScript 面向对象编程指南》封面" width="390" height="500" loading="lazy" /><span class="book-year">2013</span></span><span class="book-thumb-title">JavaScript 面向对象编程指南</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/11580452/" title="Visual C++ 并行编程实战"><span class="book-thumb-wrap"><img src="img/books/11580452.webp" alt="《Visual C++ 并行编程实战》封面" width="400" height="547" loading="lazy" /><span class="book-year">2012</span></span><span class="book-thumb-title">Visual C++ 并行编程实战</span></a></div>
+								<div class="col"><a class="book-thumb" target="_blank" rel="noopener noreferrer" href="https://book.douban.com/subject/10483528/" title="测试驱动的 JavaScript 开发"><span class="book-thumb-wrap"><img src="img/books/10483528.webp" alt="《测试驱动的 JavaScript 开发》封面" width="240" height="322" loading="lazy" /><span class="book-year">2012</span></span><span class="book-thumb-title">测试驱动的 JavaScript 开发</span></a></div>
 							</div>
 						</div>
 					</div>
-					<noscript>
-						<p class="text-center mt-3 mb-0">
-							作品卡片需要启用 JavaScript。你可以在
-							<a href="https://search.douban.com/book/subject_search?search_text=%E5%87%8C%E6%9D%B0" target="_blank" rel="noopener noreferrer">豆瓣搜索我的书单</a>
-							，或访问
-							<a href="https://www.cnblogs.com/owlman" target="_blank" rel="noopener noreferrer">博客园</a>
-							查看全部文章。
-						</p>
-					</noscript>
 				</article>
 			</section>
 
@@ -456,22 +473,21 @@
 				<article class="content-card">
 					<h2 class="content-heading">近期文章</h2>
 					<div class="row row-cols-1 row-cols-md-2 g-3" id="posts-grid">
-						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
-						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
-						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
-						<div class="col"><div class="skeleton-post"><div class="skeleton-post-line"></div><div class="skeleton-post-line"></div></div></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/23881144"><span class="post-card-series">AI 学习笔记</span><h3 class="post-card-title">基于现有项目的重构实验</h3><span class="post-card-date">2026-12-05</span><p class="post-card-summary">这篇笔记对应的是《关于 AI 的学习路线图》一文中所规划的第四阶段，记录的是我尝试使用 AI Agent 工具对现有项目进行重构的实验过程，以及在该过程中所获得的心得体会。这些内容也将成为我 AI 系列笔记的一部分，被存储在我 GitHub 上的计算机学习笔记库中，并予以长期维护。</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/23628518"><span class="post-card-series">AI 学习笔记</span><h3 class="post-card-title">Transformer 架构详解</h3><span class="post-card-date">2026-11-11</span><p class="post-card-summary">这篇笔记对应的是《关于 AI 的学习路线图》一文中所规划的第二个学习阶段，主要讨论深度神经网络的具体实现架构。在该讨论过程中，我会以 Transformer 为例，详细介绍神经网络究竟是如何通过具体的程序结构来处理序列数据的。同样的，这些内容也将成为我的 AI 系列笔记的一部分，</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/23077541"><h3 class="post-card-title">NeoVim 使用笔记</h3><span class="post-card-date">2026-09-22</span><p class="post-card-summary">这篇笔记用于记录本人在使用 Neovim 这款文本编辑器过程中的心得体会，存储于个人的计算机专业笔记库 中并长期维护。 2026-09 大更新 自 2020 年首次撰写这篇笔记以来，它所涉及的工具链已经迭代了好几代，本轮修改将针对这些变化进行一次技术同步，</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/22863314"><h3 class="post-card-title">Ninja 使用笔记</h3><span class="post-card-date">2026-09-06</span><p class="post-card-summary">这篇笔记是《Makefile 使用笔记》的姊妹篇，将用于记录本人在使用 Ninja 这款项目构建工具过程中所记录的心得体会，它侧重于 Ninja 在现代 C/C++ 工程中的实际使用方式。具体内容包括以 CMake 为元构建系统时所生成的build.ninja文件的逐段解析思路，</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/22806036"><span class="post-card-series">AI 学习笔记</span><h3 class="post-card-title">LLM 的微调实验</h3><span class="post-card-date">2026-09-02</span><p class="post-card-summary">这篇笔记对应的是《关于 AI 的学习路线图》一文中所规划的第三个学习阶段。其中记录了我尝试在个人开发环境中对一款轻量型的 LLM 进行微调的实验过程，以及个人在该过程中所获得的心得体会。同样的，这些内容也将成为我 AI 系列笔记的一部分，被存储在本人 Github 上的计算机学习笔记库中，</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/22453671"><span class="post-card-series">AI 学习笔记</span><h3 class="post-card-title">关于机器恐惧症的个人观点汇总</h3><span class="post-card-date">2026-08-13</span><p class="post-card-summary">近几年，似乎机器智能在媒体上越来越火，其原因在于 Google、OpenAI、Anthropic 这些公司先后在该领域得到了很好的进展，这原本大体上是一件好事。但由于汽车驾驶、围棋、编程、写作等在过去被想当然地认为这是人类的专属领域接连被突破，让一些人得了 &quot;机器恐惧症&quot;，</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/21727495"><span class="post-card-series">AI 学习笔记</span><h3 class="post-card-title">补充 OpenClaw</h3><span class="post-card-date">2026-07-21</span><p class="post-card-summary">尽管，我已经在之前的 Agent 系列笔记中介绍过了 OpenClaw 中的一些通用于所有 Agent 的使用方法，但为了让这个笔记库中记录的知识更为系统，我决定再写一篇补充性的笔记，用于记录那些独属于 OpenClaw 的使用经验，并予以长期维护。</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/21647666"><span class="post-card-series">AI 学习笔记</span><h3 class="post-card-title">深度学习的训练与评估</h3><span class="post-card-date">2026-07-19</span><p class="post-card-summary">这篇笔记对应的是《关于 AI 的学习路线图》一文中所规划的第二个学习阶段。其中记录了我对深度学习训练过程的具体理解：从损失函数到优化器，再到训练动态学、训练诊断与调优策略。同样的，这些内容也将成为我 AI 系列笔记的一部分，被存储在本人 Github 上的 计算机学习笔记库 中，并予以长期维护。</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/21242292"><span class="post-card-series">AI 学习笔记</span><h3 class="post-card-title">基于美国现状的 AI 行业观察</h3><span class="post-card-date">2026-07-08</span><p class="post-card-summary">这篇笔记记录了 Palantir 的 CEO，Alex Karp 对美国当前 AI 公司估值模式的批评，以及我基于他的观点所展开的个人行业观察。 Alex Karp 的观点 这篇笔记要讨论的相关观点来自 Alex Karp 于 2026 年 7 月在 CNBC 上电视直播时发表的言论，</p><span class="post-card-more">阅读全文 →</span></a></div>
+						<div class="col"><a class="post-card" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman/p/21003594"><span class="post-card-series">AI 学习笔记</span><h3 class="post-card-title">研究方法的演变</h3><span class="post-card-date">2026-07-01</span><p class="post-card-summary">这篇笔记对应的是我在《关于 AI 的学习路线图》中所规划的第一个学习阶段。其中记录了我对 AI 研究方法及其背后数学模型的理解，以及对 AI 能力边界所展开的分析。同样的，这些内容也将成为我 AI 系列笔记的一部分，被存储在本人 Github 上的计算机学习笔记库中，并予以长期维护。</p><span class="post-card-more">阅读全文 →</span></a></div>
 					</div>
 					<div class="posts-more-wrap">
 						<button class="btn-outline-surface" id="postsMore" type="button"
-							aria-controls="posts-grid" aria-expanded="false">展开更多文章</button>
+						aria-controls="posts-grid" aria-expanded="false">展开更多文章</button>
 					</div>
-					<noscript>
-						<p class="text-center mt-3 mb-0">
-							文章列表需要启用 JavaScript。你也可以直接访问
-							<a href="https://www.cnblogs.com/owlman" target="_blank" rel="noopener noreferrer">博客园</a>
-							或订阅 <a href="/feed.xml">RSS</a>。
-						</p>
-					</noscript>
 					<div class="text-center mt-4">
 						<a class="btn-outline-surface" target="_blank" rel="noopener noreferrer" href="https://www.cnblogs.com/owlman">查看全部文章 →</a>
 					</div>

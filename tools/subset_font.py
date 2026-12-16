@@ -35,8 +35,7 @@ GF_V1_URL = "https://fonts.googleapis.com/css?family=Noto+Serif+SC:400,700&text=
 
 SOURCE_FILES = [
     "index.htm", "css/style.css", "js/main.js",
-    "books.json", "posts.json", "MAINTENANCE.md", "README.md",
-    "data/social-links.json", "sitemap.xml",
+    "books.json", "posts.json", "data/social-links.json",
 ]
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36"

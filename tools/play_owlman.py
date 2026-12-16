@@ -3,11 +3,11 @@
 四步校验：
   1. JSON Schema 校验 —— books.json / posts.json / social-links.json
   2. 文件存在性校验 —— 封面图片是否全部就位
-  3. sitemap 一致性 —— 已存在的 sitemap.xml 是否与 books/posts 同步
+  3. sitemap 合规性 —— 所有 <loc> 属于本站、包含首页（不再收录外站链接）
   4. Playwright 线上渲染 —— 抓取 owlman.cn 并输出 Markdown 摘要 + 全页截图
 
 用法：
-  python tools/play_owlman.py [--output-dir out] [--url https://owlman.cn]
+  python tools/play_owlman.py [--output-dir out] [--url https://www.owlman.cn]
   python tools/play_owlman.py --fetch            # 先用 fetch_posts.py 同步博客园，再校验
   python tools/play_owlman.py --skip-live        # 仅做本地校验（不开浏览器）
 """
@@ -19,11 +19,12 @@ import io
 import json
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 
 import jsonschema
-from playwright.sync_api import sync_playwright
 
 # ---------------------------------------------------------------------------
 # Windows 下 Python 子进程 stdout 默认 GBK，Claude Code 任务文件按 GBK 落盘
@@ -53,7 +54,7 @@ DATA_FILES = {
     "social-links": PROJECT_DIR / "data" / "social-links.json",
 }
 
-URL_DEFAULT = "https://owlman.cn"
+URL_DEFAULT = "https://www.owlman.cn"
 
 
 # ===================================================================
@@ -100,38 +101,42 @@ def check_covers() -> list[str]:
 
 
 # ===================================================================
-# 阶段 3：sitemap 与 books/posts 一致性校验
+# 阶段 3：sitemap 合规性校验
 # ===================================================================
 def check_sitemap() -> list[str]:
-    """检查 sitemap.xml 是否包含 books.json + posts.json 的所有 URL"""
+    """检查 sitemap.xml：只允许本站 host，且必须包含首页。"""
     sitemap_path = PROJECT_DIR / "sitemap.xml"
     if not sitemap_path.exists():
         return [f"sitemap.xml 缺失: {sitemap_path}"]
     try:
-        books = json.loads(DATA_FILES["books"].read_text("utf-8"))
-        posts = json.loads(DATA_FILES["posts"].read_text("utf-8"))
-    except Exception as exc:
-        return [f"无法读取数据文件: {exc}"]
+        root = ET.fromstring(sitemap_path.read_text("utf-8"))
+    except ET.ParseError as exc:
+        return [f"sitemap.xml 解析失败: {exc}"]
 
-    xml = sitemap_path.read_text("utf-8")
-    missing: list[str] = []
-    for p in posts:
-        if p["url"] not in xml:
-            missing.append(f"博客未在 sitemap: {p['url']}")
-    for b in books:
-        if b["url"] not in xml:
-            missing.append(f"书籍未在 sitemap: {b['url']}")
-    return missing
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locs = [
+        (el.text or "").strip() for el in root.findall("sm:url/sm:loc", ns)
+    ]
+    issues: list[str] = []
+    home = "https://www.owlman.cn/"
+    if home not in locs:
+        issues.append(f"sitemap 缺少首页: {home}")
+    for loc in locs:
+        if urlparse(loc).netloc != "www.owlman.cn":
+            issues.append(f"sitemap 含跨站 URL（sitemap 协议要求同 host）: {loc}")
+    return issues
 
 
 # ===================================================================
-# 阶段 3：Playwright 线上渲染
+# 阶段 4：Playwright 线上渲染
 # ===================================================================
 def render_live(
     url: str,
     out_dir: Path,
 ) -> dict:
     """抓取线上页面，输出 Markdown 摘要 + 全页截图；返回统计字典"""
+    from playwright.sync_api import sync_playwright
+
     out_dir.mkdir(parents=True, exist_ok=True)
     md_path = out_dir / "render.md"
     shot_path = out_dir / "full.png"
@@ -234,6 +239,7 @@ def print_report(
     sitemap_issues: list[str],
     live: dict | None,
     elapsed_s: float,
+    live_note: str | None = None,
 ) -> int:
     """打印结构化报告，返回退出码（0 = 全部通过）"""
     issues = sum(len(v) for v in schema_failures.values()) + len(missing_covers) + len(sitemap_issues)
@@ -261,9 +267,9 @@ def print_report(
             lines.append(f"    FAIL  缺失: {c}")
 
     # sitemap
-    lines.append("\n[3] sitemap.xml 与数据一致性")
+    lines.append("\n[3] sitemap.xml 合规性")
     if not sitemap_issues:
-        lines.append("    PASS  sitemap 与 books/posts 完全同步")
+        lines.append("    PASS  sitemap 只包含本站 URL 且包含首页")
     else:
         for s in sitemap_issues:
             lines.append(f"    FAIL  {s}")
@@ -271,7 +277,7 @@ def print_report(
     # 线上渲染
     lines.append("\n[4] Playwright 线上渲染")
     if live is None:
-        lines.append("    SKIP  未执行（Playwright 不可用）")
+        lines.append(f"    SKIP  未执行（{live_note or 'Playwright 不可用'}）")
     else:
         lines.append(f"    URL:       {live['url']}")
         lines.append(f"    title:     {live['title']}")
@@ -356,14 +362,22 @@ def main(argv: list[str] | None = None) -> int:
 
     # ---- 线上渲染 ----
     live: dict | None = None
-    if not args.skip_live:
+    live_note: str | None = None
+    if args.skip_live:
+        live_note = "已按 --skip-live 跳过"
+    else:
         try:
             live = render_live(args.url, Path(args.output_dir))
+        except ImportError:
+            live_note = "未安装 Playwright（pip install playwright && playwright install chromium）"
         except Exception as exc:
             print(f"[warn] Playwright 失败: {exc}", file=sys.stderr)
+            live_note = f"执行失败: {exc}"
 
     elapsed = time.monotonic() - start
-    return print_report(schema_failures, missing_covers, sitemap_issues, live, elapsed)
+    return print_report(
+        schema_failures, missing_covers, sitemap_issues, live, elapsed, live_note
+    )
 
 
 if __name__ == "__main__":

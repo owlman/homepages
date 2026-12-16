@@ -4,6 +4,23 @@
 	var html = document.documentElement;
 	var STORAGE_KEY = "owlman-theme";
 
+	function readStoredTheme() {
+		try {
+			return localStorage.getItem(STORAGE_KEY);
+		} catch (e) {
+			/* 隐私模式 / 禁用存储时读取会抛异常，降级为跟随系统 */
+			return null;
+		}
+	}
+
+	function storeTheme(theme) {
+		try {
+			localStorage.setItem(STORAGE_KEY, theme);
+		} catch (e) {
+			/* 写入失败不影响本次切换 */
+		}
+	}
+
 	function systemTheme() {
 		return window.matchMedia &&
 			window.matchMedia("(prefers-color-scheme: light)").matches
@@ -12,7 +29,7 @@
 	}
 
 	function getPreferredTheme() {
-		var stored = localStorage.getItem(STORAGE_KEY);
+		var stored = readStoredTheme();
 		if (stored === "light" || stored === "dark") {
 			return stored;
 		}
@@ -22,6 +39,16 @@
 
 	function applyTheme(theme) {
 		html.setAttribute("data-bs-theme", theme);
+		var toggle = document.getElementById("themeToggle");
+		if (toggle) {
+			var label = theme === "dark" ? "切换到浅色模式" : "切换到深色模式";
+			toggle.setAttribute("aria-label", label);
+			toggle.setAttribute("title", label);
+		}
+		var meta = document.querySelector('meta[name="theme-color"]');
+		if (meta) {
+			meta.setAttribute("content", theme === "dark" ? "#15171a" : "#2c3e50");
+		}
 	}
 
 	applyTheme(getPreferredTheme());
@@ -36,7 +63,7 @@
 				var next =
 					html.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
 				applyTheme(next);
-				localStorage.setItem(STORAGE_KEY, next);
+				storeTheme(next);
 			});
 		}
 
@@ -44,7 +71,7 @@
 		if (window.matchMedia) {
 			var media = window.matchMedia("(prefers-color-scheme: light)");
 			var onChange = function () {
-				if (!localStorage.getItem(STORAGE_KEY)) {
+				if (!readStoredTheme()) {
 					applyTheme(systemTheme());
 				}
 			};
@@ -68,6 +95,18 @@
 		initReadingProgress();
 		initTabs();
 		initNavScrollspy();
+
+		// 预渲染的静态文章先套用移动端折叠，数据刷新后再应用一次
+		var staticPostsGrid = document.getElementById("posts-grid");
+		if (staticPostsGrid) {
+			var staticCount = staticPostsGrid.querySelectorAll(".post-card").length;
+			if (staticCount > 0) {
+				initPostsCollapse(staticPostsGrid, staticCount);
+			}
+		}
+
+		// 告诉 head 内联脚本：主脚本已成功启动，可以使用 .js .reveal 初始隐藏
+		window.__owlmanBooted = true;
 	});
 
 	function escapeHtml(s) {
@@ -165,6 +204,10 @@
 			})
 			.catch(function (err) {
 				console.error("加载 books.json 失败:", err);
+				// 页面里有预渲染内容时保留它，不让一次网络失败清空作品墙
+				if (origGrid.querySelector(".book-thumb")) {
+					return;
+				}
 				// 骨架屏必须替换掉，否则失败时用户会一直看到占位块
 				var msg =
 					'<div class="col-12"><p class="text-center mb-0">作品列表加载失败，请刷新页面重试。</p></div>';
@@ -208,31 +251,41 @@
 	function initPostsCollapse(grid, total) {
 		var wrap = document.querySelector(".posts-more-wrap");
 		var btn = document.getElementById("postsMore");
-		if (!wrap || !btn || total <= 5) {
+		if (!wrap || !btn) {
+			return;
+		}
+		if (total <= 5) {
+			wrap.classList.remove("is-ready");
+			grid.classList.remove("posts-collapsed");
 			return;
 		}
 		var mq = window.matchMedia("(max-width: 767.98px)");
 		wrap.classList.add("is-ready");
 		// 按钮文案带出剩余篇数，比「更多」明确
 		btn.textContent = "展开其余 " + (total - 5) + " 篇";
+		btn.setAttribute("aria-expanded", "false");
 		if (mq.matches) {
 			grid.classList.add("posts-collapsed");
 		}
-		btn.addEventListener("click", function () {
-			grid.classList.remove("posts-collapsed");
-			wrap.classList.remove("is-ready");
-			btn.setAttribute("aria-expanded", "true");
-		});
-		var onChange = function () {
-			if (!mq.matches) {
+		// 静态预渲染与 fetch 刷新会各调用一次，事件只绑定一次
+		if (!btn.dataset.bound) {
+			btn.dataset.bound = "1";
+			btn.addEventListener("click", function () {
 				grid.classList.remove("posts-collapsed");
 				wrap.classList.remove("is-ready");
+				btn.setAttribute("aria-expanded", "true");
+			});
+			var onChange = function () {
+				if (!mq.matches) {
+					grid.classList.remove("posts-collapsed");
+					wrap.classList.remove("is-ready");
+				}
+			};
+			if (mq.addEventListener) {
+				mq.addEventListener("change", onChange);
+			} else if (mq.addListener) {
+				mq.addListener(onChange);
 			}
-		};
-		if (mq.addEventListener) {
-			mq.addEventListener("change", onChange);
-		} else if (mq.addListener) {
-			mq.addListener(onChange);
 		}
 	}
 
@@ -278,6 +331,9 @@
 			})
 			.catch(function (err) {
 				console.error("加载 posts.json 失败:", err);
+				if (grid.querySelector(".post-card")) {
+					return;
+				}
 				// 骨架屏必须替换掉，并给出与 <noscript> 一致的降级入口
 				grid.innerHTML =
 					'<div class="col"><p class="text-center mb-0">' +
@@ -344,19 +400,22 @@
 					}
 				});
 			},
-			{ threshold: 0.1 }
+			// threshold 0 + 底部收一点：长 section 也能在进入视口时触发
+			{ threshold: 0, rootMargin: "0px 0px -8% 0px" }
 		);
 		els.forEach(function (el) {
 			io.observe(el);
 		});
-		// 兜底：整页截图、爬虫渲染等不滚动的场景下，1.5s 后全部展开，
-		// 避免 .js .reveal 的初始 opacity:0 让内容整块不可见
-		setTimeout(function () {
-			els.forEach(function (el) {
-				el.classList.add("is-visible");
-			});
-			io.disconnect();
-		}, 1500);
+		// 自动化截图 / 巡检场景不会滚动，1.5s 后展开全部内容；
+		// 普通浏览器不做定时全量展开，避免 1.5s 之后滚动渐入失效
+		if (navigator.webdriver) {
+			setTimeout(function () {
+				els.forEach(function (el) {
+					el.classList.add("is-visible");
+				});
+				io.disconnect();
+			}, 1500);
+		}
 	}
 
 	function initBackToTop() {
@@ -452,44 +511,76 @@
 			return;
 		}
 
-		function activate(target) {
+		function hashFor(target) {
+			var slug = target.replace(/^#tab-/, "").replace(/-tab$/, "");
+			return "#works-" + slug;
+		}
+
+		function activate(target, updateHash) {
 			buttons.forEach(function (btn) {
 				var isActive = btn.dataset.tabTarget === target;
 				btn.classList.toggle("active", isActive);
 				btn.setAttribute("aria-selected", isActive ? "true" : "false");
+				// 仅当前 tab 留在 Tab 键顺序中，左右方向键切换
+				btn.tabIndex = isActive ? 0 : -1;
 				var panel = document.querySelector(btn.dataset.tabTarget);
 				if (panel) {
 					panel.classList.toggle("show", isActive);
 					panel.classList.toggle("active", isActive);
 				}
 			});
+			if (updateHash && history.replaceState) {
+				history.replaceState(null, "", hashFor(target));
+			}
 		}
 
 		buttons.forEach(function (btn) {
 			btn.addEventListener("click", function () {
-				activate(btn.dataset.tabTarget);
-				var slug = btn.dataset.tabTarget
-					.replace(/^#tab-/, "")
-					.replace(/-tab$/, "");
-				var newHash = "#works-" + slug;
-				if (history.replaceState) {
-					history.replaceState(null, "", newHash);
+				activate(btn.dataset.tabTarget, true);
+			});
+		});
+
+		tabBar.addEventListener("keydown", function (e) {
+			var current = -1;
+			buttons.forEach(function (btn, i) {
+				if (btn === document.activeElement) {
+					current = i;
 				}
 			});
+			if (current === -1) {
+				return;
+			}
+			var next = -1;
+			if (e.key === "ArrowRight") {
+				next = (current + 1) % buttons.length;
+			} else if (e.key === "ArrowLeft") {
+				next = (current - 1 + buttons.length) % buttons.length;
+			} else if (e.key === "Home") {
+				next = 0;
+			} else if (e.key === "End") {
+				next = buttons.length - 1;
+			}
+			if (next === -1) {
+				return;
+			}
+			e.preventDefault();
+			var targetBtn = buttons[next];
+			activate(targetBtn.dataset.tabTarget, true);
+			targetBtn.focus();
 		});
 
 		window.addEventListener("hashchange", function () {
 			if (location.hash === "#works-translation") {
-				activate("#tab-translation");
+				activate("#tab-translation", false);
 			} else if (location.hash === "#works-original") {
-				activate("#tab-original");
+				activate("#tab-original", false);
 			}
 		});
 
 		if (location.hash === "#works-translation") {
-			activate("#tab-translation");
+			activate("#tab-translation", false);
 		} else {
-			activate("#tab-original");
+			activate("#tab-original", false);
 		}
 	}
 

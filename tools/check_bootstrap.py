@@ -142,7 +142,7 @@ def main():
     if "--rebuild-check" in sys.argv:
         res = rebuild_check()
         if isinstance(res, str):
-            print("[WARN] " + res)
+            print("[SKIP] " + res)
         elif res:
             ok = False
             for p in res:

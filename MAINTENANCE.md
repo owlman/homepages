@@ -27,46 +27,46 @@
 - 纯静态站点（HTML5 + CSS3 + 原生 JS）
 - Bootstrap 5.3.3（本地化，非 CDN）
 - Simple Icons / Bootstrap Icons 风格 SVG（内联 sprite）
-- Noto Serif SC 衬线字体（Google Fonts CDN，`display=swap`）
+- Noto Serif SC 衬线字体（子集化 woff2，本地 `vendor/fonts/`，`display=swap`）
 - GitHub Pages 部署 + CNAME 自定义域名
 
 **特色**：
 - 衬线体（标题）+ 黑体（正文）文人风格
 - 深色模式为默认，可切换
 - 响应式：移动端单列、桌面端主-侧栏
-- 无构建步骤
+- 首页作品/文章/社交入口预渲染进 HTML（无 JS 抓取器也能读到）
+- 页面运行零构建；数据变更后用 Python 脚本刷新预渲染内容
+- `tools/check.sh` 统一校验 + GitHub Actions CI
 
 ## 目录结构
 
 ```
 MyHome/
-├── index.htm              # 主页（head + SVG sprite + 主体）
+├── index.htm              # 主页（head + SVG sprite + 主体 + 预渲染内容）
 ├── books.json             # 作品数据（15 本著作）
 ├── posts.json             # 博客文章列表（来自博客园）
+├── feed.xml               # Atom feed（build_feed.py 生成）
 ├── robots.txt             # 搜索引擎指令
-├── sitemap.xml            # 站点地图
+├── sitemap.xml            # 站点地图（build_sitemap.py 生成，只含站内首页）
 ├── site.webmanifest       # PWA 配置
 ├── CNAME                  # 自定义域名 (www.owlman.cn)
+├── .nojekyll              # 关闭 GitHub Pages 的 Jekyll 处理
+├── .github/workflows/checks.yml  # CI：check.sh + 本地评估
 ├── css/
 │   └── style.css          # 全部自定义样式（含深色模式覆写）
 ├── js/
-│   └── main.js            # 主题切换 / 数据加载 / 滚动动画 / Tab 路由
+│   └── main.js            # 主题切换 / 数据刷新 / 滚动动画 / Tab 路由
 ├── img/
 │   ├── me.png             # 头像原图（JSON-LD image / favicon / PWA 图标源）
 │   ├── me-128.webp       # Hero 头像（128px）
 │   ├── me-256.webp       # Hero 头像（256px，srcset 2x）
-│   ├── owl.png            # 旧 logo（已无引用，保留作历史）
-│   ├── me.jpg             # 早期从 me.png 转的 JPG（已弃用）
+│   ├── og-image.png       # OG / README 预览图
 │   ├── books/             # 15 本封面（WebP 格式，width 400px）
-│   ├── icons/             # 旧 Simple Icons 目录（已内联进 sprite）
 │   ├── icon-192.png       # PWA 图标（从 me.png 生成）
 │   ├── icon-512.png       # PWA 图标（从 me.png 生成）
 │   ├── apple-touch-icon.png
 │   ├── favicon-16.png
-│   ├── favicon-32.png
-│   ├── read.png / write.jpg / coding.jpg / movie.jpg
-│   │                       # 兴趣图标（已弃用，未删除可作历史）
-│   └── js_guide.png       # 旧精选封面（已弃用）
+│   └── favicon-32.png
 ├── vendor/
 │   ├── bootstrap/         # 按需构建产物，源码在 tools/bs-build/
 │   │   ├── css/bootstrap.min.css
@@ -78,13 +78,18 @@ MyHome/
 │   ├── social-links.json
 │   └── social-links.schema.json
 └── tools/
-    ├── play_owlman.py      # 核心评估工具（4 步校验）
     ├── fetch_posts.py      # 从博客园抓取文章列表
-    ├── build_sitemap.py    # 从 books/posts 合成 sitemap.xml
-    ├── build_jsonld.py     # 从 books.json 生成 JSON-LD Books 列表
+    ├── build_content.py    # 把 JSON 数据预渲染进 index.htm（--check）
+    ├── play_owlman.py      # 核心评估工具（schema / 封面 / sitemap / 线上渲染）
+    ├── build_sitemap.py    # 生成 sitemap.xml（只含站内 URL，--check）
+    ├── build_feed.py       # 从 posts.json 生成 feed.xml（--check）
+    ├── build_jsonld.py     # 从 books.json 生成 JSON-LD Books 列表（--check）
     ├── sync_jsonld_posts.py # 用 posts.json 同步 JSON-LD BlogPosting 列表
     ├── subset_font.py      # 下载并子集化字体
-    ├── check.sh            # 预提交校验脚本
+    ├── reindent_html.py    # index.htm 缩进整理（--check / --verify）
+    ├── check.sh            # 预推送 / CI 校验脚本
+    ├── check_bootstrap.py  # Bootstrap 裁剪一致性检查
+    ├── bs-build/           # Bootstrap 按需构建源码
     ├── install-hook.sh     # 安装 Git 钩子
     └── pre-push            # 预推送钩子模板
 ```
@@ -117,6 +122,13 @@ MyHome/
 
 Tab 角标的数字会自动从 JSON 计数。
 
+改完 `books.json` 后刷新生成物：
+
+```bash
+python tools/build_jsonld.py --update   # 覆盖 index.htm 的 Books JSON-LD
+python tools/build_content.py           # 刷新首页预渲染的作品卡片
+```
+
 ### 新增 / 修改博客文章
 
 **推荐**：`python tools/fetch_posts.py` 一行从博客园 `cnblogs.com/owlman/` 抓取首页 10 篇文章，直接覆盖 `posts.json`。原理见 `tools/fetch_posts.py` 顶部 docstring。
@@ -133,7 +145,7 @@ python tools/fetch_posts.py --summary    # 同时抓取每篇文章的正文摘�
 
 或者一次性"抓取 + 校验"：`python tools/play_owlman.py --fetch --skip-live` —— `play_owlman.py` 会先调用 `fetch_posts.py` 再跑 schema 校验。
 
-抓完 `posts.json` 后，还要把新文章写进 `index.htm` 的 JSON-LD `BlogPosting` 列表（SEO 声明用，首页卡片列表则由 `js/main.js` 读 `posts.json` 渲染）：
+抓完 `posts.json` 后，还要把新文章写进 `index.htm` 的 JSON-LD `BlogPosting` 列表（SEO 声明用；首页卡片已由 `build_content.py` 预渲染，运行时 `js/main.js` 会读 `posts.json` 刷新）：
 
 ```bash
 python tools/sync_jsonld_posts.py           # 合并写入 index.htm
@@ -141,6 +153,14 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 ```
 
 该脚本取 `posts.json` 最新文章 + `index.htm` 里已有的历史条目，按 URL 去重（`posts.json` 优先）后按日期降序重写，**不会**丢掉旧文章的 SEO 声明。
+
+接着刷新其余生成物：
+
+```bash
+python tools/build_content.py   # index.htm 预渲染文章卡片
+python tools/build_feed.py      # feed.xml
+python tools/build_sitemap.py   # sitemap.xml（只有站内首页）
+```
 
 **手动维护**（仅在脚本失效时退回）：编辑 `posts.json`：
 
@@ -159,7 +179,7 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 
 直接编辑 `index.htm` 的 `#about` section（搜索 `个人简介`、`专长领域`、`曾获荣誉`）。
 
-- 个人简介：单段文字（`max-width: 70ch` 限制行长）
+- 个人简介：单段文字（`max-width: 42em` 限制行长）
 - 专长：用 `.skill-tag` 标签胶囊呈现
 - 荣誉：用 `.timeline > li` 时间线，年份用 `<span class="timeline-year">` 强调
 
@@ -179,9 +199,9 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 
 ### 修改社交链接
 
-**两处展示位置**，语义分工（Hero 图标：推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS；侧栏「网际存在」：推特 → 豆瓣 → 博客园 → GitHub）：
-- Hero 区（`index.htm` 搜索 `class="hero-social"`）—— 图标条，**唯一的社交图标入口**
-- 联系区（搜索 `class="contact-social"`）
+**Hero 图标条由数据驱动**：[`data/social-links.json`](data/social-links.json) 是唯一数据源，`js/main.js` 的 `renderSocial()` 渲染，`tools/build_content.py` 预渲染到 `index.htm` 的 `#hero-social`。顺序由 JSON 决定：推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS（RSS 指向站内 `/feed.xml`，`external: false`）。
+
+侧栏「网际存在」是带用途说明的手写文字链接（当前：推特 → 豆瓣 → 博客园 → GitHub），新增社交平台时这里也要手动补。联系区不再放图标条，只展示两个邮箱。
 
 图标定义在 SVG sprite 顶部（搜索 `<svg xmlns`）。新增图标：到 simple-icons CDN 下载对应 `.svg`，提取 `<path d="...">` 内联为 `<symbol id="i-xxx">`。
 
@@ -192,7 +212,7 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 - **标题（`.content-heading` h2 / `.sub-heading` h3/h4）**：`var(--font-serif)` = `Noto Serif SC` → `Source Han Serif SC` → `Songti SC` → `STSong` → `SimSun` → Georgia → serif
 - **正文**：`var(--font-sans)` = `Noto Sans SC` → `PingFang SC` → `Microsoft YaHei` → `Helvetica Neue` → Arial → sans-serif
 
-若 Noto Serif SC 在国内访问慢，可考虑：1) 增加 preload，2) 用国内字体镜像，3) 仅用系统衬线字体。
+字体已本地化为子集 woff2：700 字重 preload，400 字重按需加载；`tools/subset_font.py` 只统计页面相关文件（`index.htm` / `css` / `js` / 数据 JSON），不再把 README / MAINTENANCE 的字符算进子集。
 
 ### 颜色变量
 
@@ -218,7 +238,7 @@ python tools/sync_jsonld_posts.py --dry-run # 只打印将要写入的条目
 - `content-card` padding 2rem
 - 区块标题 `.content-heading`：宋体 1.5rem，无下边框（已移除）
 - 区块子标题 `.sub-heading`：宋体 1.1rem，`margin-top: 1.5rem; margin-bottom: 1rem`
-- 段落行高 1.8，`.content-card p` 限宽 `max-width: 70ch`
+- 段落行高 1.8，`.content-card p` 限宽 `max-width: 42em`
 
 ### 交互
 
@@ -270,8 +290,9 @@ npm run build        # sass 编译 bs.scss + esbuild 打包 collapse
 
 ### `index.htm`
 
-- `<head>`：SEO meta、OG、Twitter Card、JSON-LD（Person + 15 Books）、preconnect、Bootstrap CSS、Google Fonts、style.css
-  - 首屏内联脚本：加 `js` class + 按「localStorage > prefers-color-scheme > 深色」设置 `data-bs-theme`（避免闪烁）
+- `<head>`：SEO meta、OG、Twitter Card、JSON-LD（Person + 15 Books + BlogPosting）、Bootstrap CSS、style.css
+  - 首屏内联脚本：加 `js` class + 按「localStorage > prefers-color-scheme > 深色」设置 `data-bs-theme`（避免闪烁）；`main.js` 未在 2 秒内启动时移除 `js` class，避免 `.js .reveal` 把整页藏住
+  - `<noscript><style>`：无 JS 时直接展示两个作品分类面板
 - `<body>` 开头：阅读进度条 `<div id="readingProgress">`
 - SVG sprite：所有图标内联（`<symbol id="i-xxx">`），通过 `<use href="#i-xxx">` 引用
 - 主体结构：
@@ -280,6 +301,7 @@ npm run build        # sass 编译 bs.scss + esbuild 打包 collapse
   - `<main>`：#about（简介+侧栏） / #works（作品） / #posts（文章） / #contact（联系）
   - `<button id="backToTop">`：回到顶部
   - `<footer>`：快速锚点 + 版权
+- 预渲染内容：#hero-social、#tab-original-grid、#tab-translation-grid、#posts-grid 的初始 HTML 由 `tools/build_content.py` 生成，不要手改（`check.sh` 会校验）
 - `<script>`：bootstrap.collapse.min.js（按需构建）→ main.js
 
 ### `css/style.css`
@@ -291,22 +313,25 @@ npm run build        # sass 编译 bs.scss + esbuild 打包 collapse
 ### `js/main.js`
 
 IIFE 形式，关键函数：
+- `readStoredTheme()` / `storeTheme()`：try/catch 封装 localStorage，读写异常不影响页面初始化
 - `getPreferredTheme()`：返回 localStorage 中的手动选择，否则跟随系统 `prefers-color-scheme`，兜底深色
 - `systemTheme()`：读取系统深浅色偏好
-- `applyTheme()`：切换 `data-bs-theme`
-- `loadBooks()` / `loadPosts()`：fetch JSON + 渲染
+- `applyTheme()`：切换 `data-bs-theme`，同步主题按钮 `aria-label` 与 `theme-color`
+- `loadBooks()` / `loadPosts()`：fetch JSON + 渲染；失败时保留预渲染内容
+- `renderSocial()`：读取社交 JSON 渲染 Hero 图标条
 - `updateJsonLd(books)`：从 `books.json` 动态覆盖 JSON-LD Book 实体（消除 HTML 硬编码双源）
-- `initReveal()` / `initBackToTop()` / `initReadingProgress()` / `initTabHash()`：交互初始化
+- `initReveal()` / `initBackToTop()` / `initReadingProgress()` / `initTabs()` / `initNavScrollspy()`：交互初始化（Tab 支持左右方向键、Home / End）
+- 初始化完成后设 `window.__owlmanBooted = true`，与 head 内联脚本的 2 秒兜底配合
 
 ### `books.json` / `posts.json`
 
 - books 按 type 过滤（original/translation）
 - posts 直接渲染
-- 加载失败时控制台会报错，页面降级为空
+- 加载失败时控制台会报错，页面保留 `build_content.py` 生成的预渲染内容
 
 ## 社交图标顺序约定
 
-**数据源**：`data/social-links.json` 是社交图标的唯一数据源；`js/main.js` 的 `renderSocial()` 把它渲染到 Hero（`#hero-social`）。修改顺序只需编辑该 JSON，不要在 `index.htm` 中重复维护——空 `<ul>` 占位即可。
+**数据源**：`data/social-links.json` 是社交图标的唯一数据源；`js/main.js` 的 `renderSocial()` 在运行时刷新 Hero（`#hero-social`），`tools/build_content.py` 负责把同一份数据预渲染进 `index.htm`。修改顺序只需编辑该 JSON，再跑 `python tools/build_content.py`，不要手改 `index.htm` 里的图标条。
 
 > 2026-12 起：联系区的重复图标条（`#contact-social`）已删除，社交入口唯一化——图标只在 Hero 出现，侧栏「网际存在」保留带文字说明的链接（便于说明用途），联系区改为一句引导文案。
 
@@ -341,9 +366,10 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 6. **CNAME 文件**：保持不变（`www.owlman.cn`），删除会导致域名失效。
 7. **本地测试 CSS 修改**：浏览器可能缓存旧 CSS，刷新时**加查询参数**（如 `index.htm?v=2`）强制重新加载，避免看到陈旧版本误导。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
-9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`）；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。两处顺序目前不同：Hero 按使用频率（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS），侧栏按内容价值（推特 → 豆瓣 → 博客园 → GitHub）。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
-10. **`tools/check.sh` 静默跳过 schema 校验**：未安装 `jsonschema` 时，`books.json` / `posts.json` / `data/social-links.json` 三项 schema 校验会被 `[SKIP]` 跳过，不报错但也不校验。新工作区先 `pip install -r requirements-dev.txt` 再跑 `check.sh` 才能完整生效。
-11. **`index.htm` 缩进规范**：全文统一 **tab 缩进**；属性续行比标签首行多一级；`<script>` / `<style>` / HTML 注释块内部原样保留。改动 HTML 结构后可用 `python tools/reindent_html.py index.htm --verify` 统一排版（重排后自动比对重排前后的 DOM，不等价则回滚；脚本幂等，已规范时直接跳过）。
+9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`），数据源是 `data/social-links.json`，改完跑 `python tools/build_content.py`；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。两处顺序目前不同：Hero 按使用频率（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS），侧栏按内容价值（推特 → 豆瓣 → 博客园 → GitHub）。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
+10. **`tools/check.sh` 跳过项**：未安装 `jsonschema` 时，schema 校验会显示 `[SKIP]`；未安装 `tools/bs-build/node_modules` 时，Bootstrap 产物哈希校验也会显示 `[SKIP]`（CI 会完整安装）。新工作区先 `pip install -r requirements-dev.txt`、必要时 `cd tools/bs-build && npm ci` 再跑 `check.sh` 才能完整生效。
+11. **`index.htm` 缩进规范**：全文统一 **tab 缩进**；属性续行比标签首行多一级；`<script>` / `<style>` / HTML 注释块内部原样保留。改动 HTML 结构后可用 `python tools/reindent_html.py index.htm --verify` 统一排版（重排后自动比对重排前后的 DOM，不等价则回滚；脚本幂等，已规范时直接跳过），`--check` 只检查不写入，已接入 `check.sh`。
+12. **预渲染与生成物**：`#hero-social` / 两个作品网格 / `#posts-grid` 的初始 HTML 由 `build_content.py` 生成；改 `books.json` / `posts.json` / `data/social-links.json` 后必须重跑，否则 `check.sh` 报错。JSON-LD Books 用 `build_jsonld.py --update`，BlogPosting 用 `sync_jsonld_posts.py`，feed / sitemap 分别用 `build_feed.py` / `build_sitemap.py`。
 
 ## 数据获取小贴士
 
@@ -427,6 +453,7 @@ foreach ($id in $ids) {
 | 2026-07 | 新增 `tools/build_feed.py` 从 posts.json 生成 Atom feed（`feed.xml`） |
 | 2026-12 | 第八轮：深色模式 Hero 提亮（`#1b1f25 → #262b34`，导航同色）并加 1px 内阴影高光，解决首屏与正文糊成一片；移动端近期文章只展示 5 篇 + 「展开其余 N 篇」；侧栏「常去社区」chevron 换外链箭头；「联系我：」去冒号；Hero 第三项统计改「20 / 年从业」与其他两项结构一致；移除 `.skill-tag`/`.interest-icon` 的 hover 反馈；文章标题「系列名：主题」拆成 chip + 主题 |
 | 2026-12 | Bootstrap 按需构建：`tools/bs-build`（sass + esbuild）只打包 grid / nav / navbar / collapse 与用到的工具类，CSS 227.4→83.7 KB（gzip 30.3→12.2）、JS 78.8→18.2 KB（gzip 23.3→6.1），四视图逐像素零差异；配套 `tools/check_bootstrap.py` 拦截未打包类与 `data-bs-toggle` 指向缺失组件 |
+| 2026-12-16 | 稳定性与工程化：localStorage 访问加 try/catch + `.js/.reveal` 2 秒兜底，避免存储不可用时整页主体不可见；新增 `tools/build_content.py` 把作品/文章/社交数据预渲染进 `index.htm`（无 JS 抓取与 `file://` 也有内容，fetch 失败保留静态内容）；sitemap 改为只收录站内 URL；`check.sh` 修正 schema 路径、`set -e` 吞错误、Bootstrap 跳过却报通过，并新增生成物新鲜度/缩进校验；修复 `build_jsonld.py` 在 BlogPosting 后改写时丢失尾逗号导致 JSON-LD 非法、硬编码 15 本书；`play_owlman.py` 延迟导入 Playwright；`fetch_posts.py` 摘要不再以逗号截断；新增 GitHub Actions CI 与 `.nojekyll`；清理重复 schema 与 `img/icons/` 死资源；文档同步 |
 
 ## 评估工具
 
@@ -434,16 +461,16 @@ foreach ($id in $ids) {
 
 1. **JSON Schema 校验**：`books.json`、`posts.json`、`data/social-links.json` 必须通过各自的 schema。
 2. **文件存在性校验**：`books.json` 中 `cover` 字段指向的图片必须真实存在。
-3. **sitemap 一致性**：`sitemap.xml` 必须包含 `books.json` + `posts.json` 的全部 URL。
-4. **Playwright 抓取线上版**：访问 `https://owlman.cn`，渲染后输出 Markdown 摘要 + 全页截图，便于发现仅在运行时显现的问题。
+3. **sitemap 合规性**：`sitemap.xml` 的 `<loc>` 必须全部属于 `www.owlman.cn` 且包含首页（外站的作品/文章链接按协议不收录）。
+4. **Playwright 抓取线上版**：访问 `https://www.owlman.cn/`，渲染后输出 Markdown 摘要 + 全页截图，便于发现仅在运行时显现的问题。
 
-默认输出落在 `D:\Documents\working\notes\owlman_cn_render.md` 与 `owlman_cn_full.png`；可用 `--output-dir` 改写到项目内 `out/`：
+默认输出落在项目内 `out/`（`out/render.md` 与 `out/full.png`），可用 `--output-dir` 改写：
 
 ```bash
 python tools/play_owlman.py --output-dir out
 ```
 
-加 `--fetch` 会先调用 `tools/fetch_posts.py` 同步博客园数据再校验；`--skip-live` 只跑本地校验、不开浏览器。脚本结束会在 stdout 给出汇总表；任何 schema 校验失败都会以非 0 退出码报错。
+加 `--fetch` 会先调用 `tools/fetch_posts.py` 同步博客园数据再校验；`--skip-live` 只跑本地校验、不开浏览器，且不需要安装 Playwright（Playwright 改为在 `render_live()` 内延迟导入）。脚本结束会在 stdout 给出汇总表；任何 schema 校验失败都会以非 0 退出码报错。
 
 ## 博客同步工具
 
@@ -475,9 +502,10 @@ python tools/subset_font.py --dry-run    # 只看字符统计
 
 ## 已知限制
 
-- **Noto Serif SC 已本地化**：`tools/subset_font.py` 从 Google Fonts 下载预子集 TTF，覆盖项目中全部 633 个 CJK + 52 个 Latin 字符，转 woff2 存放于 `vendor/fonts/`（400 + 700 两规格）。`style.css` 顶部 `@font-face` 引用本地路径，`index.htm` 不再引入 Google Fonts CDN
-- **字体会随内容增加而漂移**：若新增文章或修改 HTML 引入了新字符，需重跑 `python tools/subset_font.py` 更新字体（`play_owlman.py` 会检查缺失字符但不会自动重建字体）
-- **Bootstrap 227KB 未裁剪**（PurgeCSS Windows 路径兼容问题已放弃，缓存后问题不大）
-- **feed.xml 需手动更新**：`tools/build_feed.py` 从 `posts.json` 生成，添加/更新文章后需重新运行
-- **JSON-LD 文章列表需手动同步**：`tools/sync_jsonld_posts.py` 从 `posts.json` 同步 `index.htm` 的 `BlogPosting` 条目
+- **Noto Serif SC 已本地化**：`tools/subset_font.py` 从 Google Fonts 下载预子集 TTF，转 woff2 存放于 `vendor/fonts/`（400 + 700 两规格）。`style.css` 顶部 `@font-face` 引用本地路径，`index.htm` 不引入 Google Fonts CDN
+- **字体会随内容增加而漂移**：若新增文章或修改 HTML 引入了新字符，需重跑 `python tools/subset_font.py` 更新字体；子集只统计页面相关文件（`index.htm` / `css` / `js` / 数据 JSON），不包含 README / MAINTENANCE 等文档（当前字体仍保留此前带入的文档字符，重跑后会缩小）
+- **首页预渲染内容需刷新**：修改 `books.json` / `posts.json` / `data/social-links.json` 后要跑 `tools/build_content.py`，否则 `tools/check.sh` 会失败
+- **Bootstrap 是裁剪产物**：`vendor/bootstrap/` 由 `tools/bs-build/` 按需构建，新增类/组件须先改构建源；`check.sh` 的 `--rebuild-check` 需要 `tools/bs-build/node_modules`（未安装时显示 `[SKIP]`，CI 中会 `npm ci` 后完整校验）
+- **feed.xml / sitemap.xml 需手动更新**：`tools/build_feed.py` 从 `posts.json` 生成；`tools/build_sitemap.py` 只生成站内首页（外站的作品/文章链接不再进 sitemap）；`check.sh` 用 `--check` 校验它们是否最新
+- **JSON-LD 文章列表需手动同步**：`tools/sync_jsonld_posts.py` 从 `posts.json` 同步 `index.htm` 的 `BlogPosting` 条目，`check.sh` 会检查新文章是否已写入
 - **文章摘要需额外请求**：`fetch_posts.py --summary` 会逐篇请求博客页面提取摘要，10 篇文章约需 10-15 秒

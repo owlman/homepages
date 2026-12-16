@@ -1,12 +1,12 @@
-"""从 books.json + posts.json 合成 sitemap.xml
+"""生成 sitemap.xml（只收录本站 URL）
 
-输出 schema 0.9，包含：
-  - 首页（priority 1.0, monthly）
-  - 每本书的豆瓣 URL（priority 0.7, monthly）
-  - 每篇博客的 cnblogs URL（priority 0.8, weekly）
+按 sitemaps.org 协议，sitemap 中所有 <loc> 必须与 sitemap 文件属于同一 host。
+本站只有首页一个站内页面，因此 books.json 的豆瓣链接、posts.json 的博客园链接
+不再写入 sitemap（它们属于外部站点，搜索引擎会忽略）。sitemap 只声明本站首页。
 
 用法：
-  python tools/build_sitemap.py                 # 默认写 D:/MyHome/sitemap.xml
+  python tools/build_sitemap.py                 # 写 sitemap.xml
+  python tools/build_sitemap.py --check         # 检查 sitemap.xml 是否最新，不写文件
   python tools/build_sitemap.py --output path   # 自定义输出
   python tools/build_sitemap.py --stdout        # 打印到 stdout
 """
@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import io
-import json
 import sys
 from pathlib import Path
 
@@ -41,18 +40,12 @@ def _entry(loc: str, changefreq: str, priority: str) -> str:
     )
 
 
-def build_xml(books: list[dict], posts: list[dict]) -> str:
+def build_xml() -> str:
     parts: list[str] = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
         _entry(f"{SITE_BASE}/", "monthly", "1.0"),
     ]
-    # 博客文章优先级略高（更新更频繁，搜索引擎更重视）
-    for p in sorted(posts, key=lambda x: x["date"], reverse=True):
-        parts.append(_entry(p["url"], "weekly", "0.8"))
-    # 书籍：豆瓣 URL，按 year 倒序
-    for b in sorted(books, key=lambda x: x.get("year", 0), reverse=True):
-        parts.append(_entry(b["url"], "monthly", "0.7"))
     parts.append("</urlset>")
     return "\n".join(parts) + "\n"
 
@@ -60,24 +53,36 @@ def build_xml(books: list[dict], posts: list[dict]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="合成 sitemap.xml")
     parser.add_argument("--stdout", action="store_true", help="打印到 stdout 而不是写文件")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="只检查 sitemap.xml 是否最新，不写文件",
+    )
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT), help=f"输出路径（默认: {DEFAULT_OUTPUT}）")
     args = parser.parse_args(argv)
 
-    try:
-        books = json.loads((PROJECT_DIR / "books.json").read_text(encoding="utf-8"))
-        posts = json.loads((PROJECT_DIR / "posts.json").read_text(encoding="utf-8"))
-    except Exception as exc:
-        print(f"[FAIL] 读取数据失败: {exc}", file=sys.stderr)
-        return 1
-
-    xml = build_xml(books, posts)
+    xml = build_xml()
     if args.stdout:
         sys.stdout.write(xml)
         return 0
 
-    Path(args.output).write_text(xml, encoding="utf-8")
+    output = Path(args.output)
+    if args.check:
+        if not output.exists():
+            print(f"[FAIL] {output} 不存在，请运行 python tools/build_sitemap.py", file=sys.stderr)
+            return 1
+        if output.read_text(encoding="utf-8") == xml:
+            print(f"[OK] {output.name} 已是最新")
+            return 0
+        print(
+            f"[FAIL] {output} 不是最新，请运行 python tools/build_sitemap.py",
+            file=sys.stderr,
+        )
+        return 1
+
+    output.write_text(xml, encoding="utf-8", newline="\n")
     url_count = xml.count("<url>")
-    print(f"写入 {args.output}：{url_count} 条 URL（{len(books)} 书 + {len(posts)} 文章 + 1 首页）")
+    print(f"写入 {output}：{url_count} 条站内 URL（只收录本站首页）")
     return 0
 
 

@@ -3,6 +3,7 @@
 用法：
   python tools/build_feed.py              # 生成 feed.xml 到项目根目录
   python tools/build_feed.py --dry-run    # 只打印到 stdout，不写文件
+  python tools/build_feed.py --check      # 只检查 feed.xml 是否最新，不写文件
 
 生成物部署到 GitHub Pages 后可通过 https://www.owlman.cn/feed.xml 访问。
 """
@@ -102,6 +103,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="只打印 XML 到 stdout，不写文件",
     )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="只检查 feed.xml 是否最新，不写文件",
+    )
     args = parser.parse_args(argv)
 
     if not POSTS_FILE.exists():
@@ -124,7 +130,20 @@ def main(argv: list[str] | None = None) -> int:
         print(feed_xml)
         return 0
 
-    FEED_FILE.write_text(feed_xml, encoding="utf-8")
+    if args.check:
+        if not FEED_FILE.exists():
+            print(f"[FAIL] {FEED_FILE} 不存在，请运行 python tools/build_feed.py", file=sys.stderr)
+            return 1
+        if FEED_FILE.read_text(encoding="utf-8") == feed_xml:
+            print(f"[OK] {FEED_FILE.name} 已是最新")
+            return 0
+        print(
+            f"[FAIL] {FEED_FILE} 不是最新，请运行 python tools/build_feed.py",
+            file=sys.stderr,
+        )
+        return 1
+
+    FEED_FILE.write_text(feed_xml, encoding="utf-8", newline="\n")
     print(f"写入 {FEED_FILE}：{len(posts)} 条文章")
     return 0
 
