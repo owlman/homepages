@@ -49,6 +49,7 @@ MyHome/
 ├── robots.txt             # 搜索引擎指令
 ├── sitemap.xml            # 站点地图（build_sitemap.py 生成，只含站内首页）
 ├── site.webmanifest       # PWA 配置
+├── sw.js                  # Service Worker：网络优先 + 离线缓存
 ├── CNAME                  # 自定义域名 (www.owlman.cn)
 ├── .nojekyll              # 关闭 GitHub Pages 的 Jekyll 处理
 ├── .github/workflows/checks.yml  # CI：check.sh + 本地评估
@@ -64,6 +65,8 @@ MyHome/
 │   ├── books/             # 15 本封面（WebP 格式，width 400px）
 │   ├── icon-192.png       # PWA 图标（从 me.png 生成）
 │   ├── icon-512.png       # PWA 图标（从 me.png 生成）
+│   ├── icon-maskable-192.png  # PWA maskable 图标（安全区内圆形头像）
+│   ├── icon-maskable-512.png
 │   ├── apple-touch-icon.png
 │   ├── favicon-16.png
 │   └── favicon-32.png
@@ -212,7 +215,7 @@ python tools/build_sitemap.py   # sitemap.xml（只有站内首页）
 - **标题（`.content-heading` h2 / `.sub-heading` h3/h4）**：`var(--font-serif)` = `Noto Serif SC` → `Source Han Serif SC` → `Songti SC` → `STSong` → `SimSun` → Georgia → serif
 - **正文**：`var(--font-sans)` = `Noto Sans SC` → `PingFang SC` → `Microsoft YaHei` → `Helvetica Neue` → Arial → sans-serif
 
-字体已本地化为子集 woff2：700 字重 preload，400 字重按需加载；`tools/subset_font.py` 只统计页面相关文件（`index.htm` / `css` / `js` / 数据 JSON），不再把 README / MAINTENANCE 的字符算进子集。
+字体已本地化为子集 woff2：700 字重 preload，400 字重按需加载；`tools/subset_font.py` 用无头浏览器按实际渲染的衬线文本分字重收集字符（400 只覆盖 `.sidebar-quote` 等小字，700 覆盖标题 / 数字 / 文章标题），正文与文档字符不会进入子集。当前 400 约 10 字、700 约 119 字，合计约 24 KB。
 
 ### 颜色变量
 
@@ -320,8 +323,13 @@ IIFE 形式，关键函数：
 - `loadBooks()` / `loadPosts()`：fetch JSON + 渲染；失败时保留预渲染内容
 - `renderSocial()`：读取社交 JSON 渲染 Hero 图标条
 - `updateJsonLd(books)`：从 `books.json` 动态覆盖 JSON-LD Book 实体（消除 HTML 硬编码双源）
-- `initReveal()` / `initBackToTop()` / `initReadingProgress()` / `initTabs()` / `initNavScrollspy()`：交互初始化（Tab 支持左右方向键、Home / End）
+- `initReveal()` / `initBackToTop()` / `initReadingProgress()` / `initTabs()` / `initNavScrollspy()`：交互初始化（Tab 支持左右方向键、Home / End；scrollspy 按滚动位置高亮当前 section 并设置 `aria-current`）
+- `registerServiceWorker()`：http(s) 下注册 `sw.js`（`file://` 跳过）
 - 初始化完成后设 `window.__owlmanBooted = true`，与 head 内联脚本的 2 秒兜底配合
+
+### `sw.js`
+
+Service Worker：只处理同源 GET，网络优先；在线请求成功时写入缓存，离线回退缓存，导航请求兜底 `./index.htm`；`PRECACHE` 预缓存页面核心资源与 15 张封面。`tools/check.sh` 会校验 `PRECACHE` 中文件都存在且所有 `img/books/*.webp` 都已列入（新增封面后记得同步）。缓存名为 `owlman-static-v1`，修改预缓存清单或离线策略时同步 bump 版本。
 
 ### `books.json` / `posts.json`
 
@@ -454,6 +462,7 @@ foreach ($id in $ids) {
 | 2026-12 | 第八轮：深色模式 Hero 提亮（`#1b1f25 → #262b34`，导航同色）并加 1px 内阴影高光，解决首屏与正文糊成一片；移动端近期文章只展示 5 篇 + 「展开其余 N 篇」；侧栏「常去社区」chevron 换外链箭头；「联系我：」去冒号；Hero 第三项统计改「20 / 年从业」与其他两项结构一致；移除 `.skill-tag`/`.interest-icon` 的 hover 反馈；文章标题「系列名：主题」拆成 chip + 主题 |
 | 2026-12 | Bootstrap 按需构建：`tools/bs-build`（sass + esbuild）只打包 grid / nav / navbar / collapse 与用到的工具类，CSS 227.4→83.7 KB（gzip 30.3→12.2）、JS 78.8→18.2 KB（gzip 23.3→6.1），四视图逐像素零差异；配套 `tools/check_bootstrap.py` 拦截未打包类与 `data-bs-toggle` 指向缺失组件 |
 | 2026-12-16 | 稳定性与工程化：localStorage 访问加 try/catch + `.js/.reveal` 2 秒兜底，避免存储不可用时整页主体不可见；新增 `tools/build_content.py` 把作品/文章/社交数据预渲染进 `index.htm`（无 JS 抓取与 `file://` 也有内容，fetch 失败保留静态内容）；sitemap 改为只收录站内 URL；`check.sh` 修正 schema 路径、`set -e` 吞错误、Bootstrap 跳过却报通过，并新增生成物新鲜度/缩进校验；修复 `build_jsonld.py` 在 BlogPosting 后改写时丢失尾逗号导致 JSON-LD 非法、硬编码 15 本书；`play_owlman.py` 延迟导入 Playwright；`fetch_posts.py` 摘要不再以逗号截断；新增 GitHub Actions CI 与 `.nojekyll`；清理重复 schema 与 `img/icons/` 死资源；文档同步 |
+| 2026-12-16 | 后续优化：字体改为按实际渲染的衬线文本分字重子集化（约 468 KB → 24 KB）；新增 PWA maskable 图标与 `sw.js`（网络优先 + 离线缓存，封面纳入预缓存）；导航 scrollspy 改为滚动位置计算并加 `aria-current`；CI action 升级到 Node 24 版本 |
 
 ## 评估工具
 
@@ -489,9 +498,11 @@ python tools/play_owlman.py --output-dir out
 
 `tools/subset_font.py` 管理 Noto Serif SC 本地字体。
 
-**原理**：Google Fonts API v1 的 `text=` 参数做服务端子集化，下载预子集 TTF → 本地转 woff2 存 `vendor/fonts/`。
+**原理**：用 Playwright 加载 `index.htm`，遍历文本节点，按 `getComputedStyle()` 的 font-family / font-weight 分别收集真正使用衬线字体的字符（400 / 700），再向 Google Fonts API v1 的 `text=` 参数按字重请求子集，转 woff2 存 `vendor/fonts/`。正文黑体文字、README / MAINTENANCE 等文档字符不会进入子集。
 
-**触发条件**：新增文章或修改 HTML 引入了新 CJK 字符时，需要重跑。
+**依赖**：`pip install requests playwright fonttools brotli` 且 `playwright install chromium`。
+
+**触发条件**：新增文章或修改 HTML 引入了新的衬线文本字符时，需要重跑。`js/main.js` 动态渲染的后台文章标题与预渲染 HTML 中一致，改数据后先跑 `build_content.py` 再重建字体。
 
 ```bash
 python tools/subset_font.py              # 下载 + 子集化
@@ -502,8 +513,9 @@ python tools/subset_font.py --dry-run    # 只看字符统计
 
 ## 已知限制
 
-- **Noto Serif SC 已本地化**：`tools/subset_font.py` 从 Google Fonts 下载预子集 TTF，转 woff2 存放于 `vendor/fonts/`（400 + 700 两规格）。`style.css` 顶部 `@font-face` 引用本地路径，`index.htm` 不引入 Google Fonts CDN
-- **字体会随内容增加而漂移**：若新增文章或修改 HTML 引入了新字符，需重跑 `python tools/subset_font.py` 更新字体；子集只统计页面相关文件（`index.htm` / `css` / `js` / 数据 JSON），不包含 README / MAINTENANCE 等文档（当前字体仍保留此前带入的文档字符，重跑后会缩小）
+- **Noto Serif SC 已本地化**：`tools/subset_font.py` 按实际渲染的衬线文本分字重从 Google Fonts 下载子集，转 woff2 存放于 `vendor/fonts/`（400 约 10 字、700 约 119 字，合计约 24 KB）。`style.css` 顶部 `@font-face` 引用本地路径，`index.htm` 不引入 Google Fonts CDN
+- **字体会随内容增加而漂移**：若新增文章或修改 HTML 引入了新的衬线文本字符，需先跑 `build_content.py` 再跑 `python tools/subset_font.py` 更新字体（依赖 Playwright + fonttools/brotli；正文黑体文字与 README / MAINTENANCE 等文档字符不会进入子集）
+- **Service Worker 离线缓存**：在线时网络优先，离线时使用上次成功缓存的资源；首次访问需等待 SW 安装完成。修改 `PRECACHE` 或离线策略时要同步 bump `CACHE_NAME`
 - **首页预渲染内容需刷新**：修改 `books.json` / `posts.json` / `data/social-links.json` 后要跑 `tools/build_content.py`，否则 `tools/check.sh` 会失败
 - **Bootstrap 是裁剪产物**：`vendor/bootstrap/` 由 `tools/bs-build/` 按需构建，新增类/组件须先改构建源；`check.sh` 的 `--rebuild-check` 需要 `tools/bs-build/node_modules`（未安装时显示 `[SKIP]`，CI 中会 `npm ci` 后完整校验）
 - **feed.xml / sitemap.xml 需手动更新**：`tools/build_feed.py` 从 `posts.json` 生成；`tools/build_sitemap.py` 只生成站内首页（外站的作品/文章链接不再进 sitemap）；`check.sh` 用 `--check` 校验它们是否最新

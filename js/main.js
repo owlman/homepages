@@ -95,6 +95,7 @@
 		initReadingProgress();
 		initTabs();
 		initNavScrollspy();
+		registerServiceWorker();
 
 		// 预渲染的静态文章先套用移动端折叠，数据刷新后再应用一次
 		var staticPostsGrid = document.getElementById("posts-grid");
@@ -435,6 +436,17 @@
 		});
 	}
 
+	function registerServiceWorker() {
+		if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) {
+			return;
+		}
+		window.addEventListener("load", function () {
+			navigator.serviceWorker.register("sw.js").catch(function (err) {
+				console.warn("Service Worker 注册失败:", err);
+			});
+		});
+	}
+
 	function initReadingProgress() {
 		var bar = document.getElementById("readingProgress");
 		if (!bar) {
@@ -466,39 +478,42 @@
 			return;
 		}
 
-		function activate(idx) {
+		var ticking = false;
+		function update() {
+			ticking = false;
+			var offset = 90; // sticky 导航高度 + 余量
+			var current = -1;
 			sections.forEach(function (pair, i) {
-				if (i === idx) {
-					pair.link.classList.add("active");
+				if (pair.section.getBoundingClientRect().top <= offset) {
+					current = i;
+				}
+			});
+			// 滚动到页底时强制高亮最后一项（最后一个 section 可能不够高）
+			var doc = document.documentElement;
+			if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
+				current = sections.length - 1;
+			}
+			sections.forEach(function (pair, i) {
+				var active = i === current;
+				pair.link.classList.toggle("active", active);
+				if (active) {
+					pair.link.setAttribute("aria-current", "location");
 				} else {
-					pair.link.classList.remove("active");
+					pair.link.removeAttribute("aria-current");
 				}
 			});
 		}
 
-		var visibleIdx = -1;
-		var observer = new IntersectionObserver(
-			function (entries) {
-				entries.forEach(function (entry) {
-					var idx = sections.findIndex(function (s) {
-						return s.section === entry.target;
-					});
-					if (idx === -1) {
-						return;
-					}
-					if (entry.isIntersecting) {
-						visibleIdx = idx;
-					}
-				});
-				if (visibleIdx >= 0) {
-					activate(visibleIdx);
-				}
-			},
-			{ rootMargin: "-70px 0px -55% 0px", threshold: 0 }
-		);
-		sections.forEach(function (pair) {
-			observer.observe(pair.section);
-		});
+		function requestUpdate() {
+			if (!ticking) {
+				ticking = true;
+				window.requestAnimationFrame(update);
+			}
+		}
+
+		window.addEventListener("scroll", requestUpdate, { passive: true });
+		window.addEventListener("resize", requestUpdate);
+		update();
 	}
 
 	function initTabs() {

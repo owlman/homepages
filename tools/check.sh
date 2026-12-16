@@ -173,7 +173,41 @@ check_script "sitemap.xml 为最新生成结果" \
 check_script "index.htm 缩进规范" \
   "$PYTHON" tools/reindent_html.py index.htm --check
 
-# ---------- 7. Bootstrap 裁剪一致性 ----------
+# ---------- 7. Service Worker 预缓存清单 ----------
+if [ -f sw.js ]; then
+  if "$PYTHON" - <<'PY'
+import glob
+import os
+import re
+import sys
+
+text = open("sw.js", encoding="utf-8").read()
+m = re.search(r"var PRECACHE = \[(.*?)\];", text, re.S)
+if not m:
+    print("sw.js 中未找到 PRECACHE 列表", file=sys.stderr)
+    sys.exit(1)
+files = re.findall(r'"\./([^"]+)"', m.group(1))
+missing = [f for f in files if not os.path.isfile(f)]
+if missing:
+    print("PRECACHE 中文件不存在:", *missing, sep="\n  ", file=sys.stderr)
+    sys.exit(1)
+covers = [
+    p.replace("\\", "/")
+    for p in glob.glob("img/books/*.webp")
+]
+not_listed = [c for c in covers if c not in files]
+if not_listed:
+    print("书籍封面未加入 SW 预缓存:", *not_listed, sep="\n  ", file=sys.stderr)
+    sys.exit(1)
+PY
+  then
+    ok "sw.js 预缓存清单完整"
+  else
+    err "sw.js 的 PRECACHE 与实际文件不一致"
+  fi
+fi
+
+# ---------- 8. Bootstrap 裁剪一致性 ----------
 bs_rc=0
 bs_out="$("$PYTHON" tools/check_bootstrap.py --rebuild-check 2>&1)" || bs_rc=$?
 printf '%s\n' "$bs_out"

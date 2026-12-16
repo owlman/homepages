@@ -1,3 +1,8 @@
 # tools/check.sh 校验依赖
 # 安装：pip install -r requirements-dev.txt
 jsonschema==4.26.0
+
+# 其他脚本按需安装：
+#   requests            # tools/fetch_posts.py
+#   playwright          # tools/play_owlman.py 线上渲染 / tools/subset_font.py / tools/reindent_html.py --verify
+#   fonttools brotli    # tools/subset_font.py 生成 woff2

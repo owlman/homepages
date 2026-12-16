@@ -25,16 +25,16 @@
 - **外链有出站提示**：侧栏「网际存在 / 常去社区」的每条外链带 ↗ 图标，统一 `target="_blank"` + `rel="noopener noreferrer"`
 - **完整 SEO**：OG / Twitter Card / JSON-LD（1 Person + 15 Books + BlogPosting）；首页作品、文章与社交图标由 `tools/build_content.py` 预渲染进 HTML，不执行 JS 的抓取器也能读到
 - **页面运行零构建**：纯静态 HTML + CSS + 原生 JavaScript，没有 webpack / vite 流水线；数据变更后用 Python 脚本刷新预渲染内容（仅维护 Bootstrap 裁剪时需要 node，见下）
-- **离线可运行**：Bootstrap、字体、图标全部本地化，无任何外部 CDN 依赖
-- **PWA 支持**：`site.webmanifest` + 多尺寸 favicon / apple-touch-icon
+- **离线可访问**：Bootstrap、字体、图标全部本地化，无任何外部 CDN 依赖；Service Worker 缓存核心资源与封面，断网后仍可打开首页
+- **PWA 支持**：`site.webmanifest`（含 `any` / `maskable` 图标）+ 多尺寸 favicon / apple-touch-icon + Service Worker
 - **博客一键同步**：`python tools/fetch_posts.py` 从博客园首页抓取文章列表
-- **自动校验**：`tools/check.sh` 覆盖 schema / 封面 / JSON-LD / 预渲染内容 / feed / sitemap / 缩进 / Bootstrap 裁剪一致性，并提供 GitHub Actions 工作流
+- **自动校验**：`tools/check.sh` 覆盖 schema / 封面 / JSON-LD / 预渲染内容 / feed / sitemap / 缩进 / Service Worker 预缓存 / Bootstrap 裁剪一致性，并提供 GitHub Actions 工作流
 
 ## 技术栈
 
 - **HTML5 + CSS3 + 原生 JavaScript**（无构建步骤）
 - **Bootstrap 5.3.3**（本地化到 `vendor/bootstrap/`，**按需构建**：只含 grid / nav / navbar / collapse 与白名单工具类——CSS 227.4 → 83.7 KB（gzip 30.3 → 12.2），JS 78.8 → 18.2 KB（gzip 23.3 → 6.1）；源码在 `tools/bs-build/`）
-- **Noto Serif SC** 衬线字体（子集化本地 woff2，覆盖 633 个 CJK + 52 个 Latin 字符，存于 `vendor/fonts/`）
+- **Noto Serif SC** 衬线字体（按实际渲染的衬线文本分字重子集化：400 约 10 字、700 约 119 字，两个 woff2 合计约 24 KB，存于 `vendor/fonts/`）
 - **内联 SVG sprite**（无图标字体）
 - **GitHub Pages** + `CNAME` 自定义域名 `www.owlman.cn`
 
@@ -46,8 +46,9 @@ homepages/
 ├── books.json             # 15 部作品（5 原创 + 10 翻译）
 ├── posts.json             # 10 篇博客文章
 ├── feed.xml               # Atom feed（由 posts.json 生成）
-├── sitemap.xml            # 站点地图（由 books + posts 生成）
+├── sitemap.xml            # 站点地图（build_sitemap.py 生成，只含站内首页）
 ├── site.webmanifest       # PWA 配置
+├── sw.js                  # Service Worker：网络优先 + 离线缓存
 ├── robots.txt
 ├── CNAME                  # www.owlman.cn
 ├── .gitattributes         # 构建产物按字节保存；源码/文档统一 LF
@@ -70,6 +71,8 @@ homepages/
 │   ├── og-image.png       # OG / README 预览图
 │   ├── icon-192.png       # PWA 图标
 │   ├── icon-512.png       # PWA 图标
+│   ├── icon-maskable-192.png # PWA maskable 图标
+│   ├── icon-maskable-512.png # PWA maskable 图标
 │   ├── apple-touch-icon.png
 │   ├── favicon-16.png / favicon-32.png
 │   └── books/             # 15 本封面（WebP，width 400px）
@@ -84,7 +87,7 @@ homepages/
     ├── build_sitemap.py   # 生成 sitemap.xml
     ├── build_jsonld.py    # 生成 JSON-LD Books 片段
     ├── sync_jsonld_posts.py # 用 posts.json 同步 JSON-LD BlogPosting 片段
-    ├── subset_font.py     # 下载 + 子集化 Noto Serif SC
+    ├── subset_font.py     # 按实际渲染的衬线文本分字重下载 + 子集化
     ├── reindent_html.py   # 统一 index.htm 缩进（--check / --verify）
     ├── check.sh           # 预推送 / CI 校验（含生成物新鲜度与 Bootstrap 裁剪一致性）
     ├── check_bootstrap.py # 拦截「用了未打包的 Bootstrap 类」
@@ -110,7 +113,8 @@ python -m http.server 8000
 ```bash
 pip install -r requirements-dev.txt    # jsonschema（check.sh / play_owlman.py 需要）
 pip install requests                   # fetch_posts.py 依赖
-pip install playwright                 # play_owlman.py 线上校验用，另需 playwright install chromium
+pip install playwright                 # play_owlman.py 线上校验 / subset_font.py / reindent --verify 用，另需 playwright install chromium
+pip install fonttools brotli           # subset_font.py 生成 woff2 用
 ```
 
 只有**重建 Bootstrap 裁剪产物**时才需要 Node（页面本身不依赖 Node）：
@@ -163,8 +167,8 @@ bash tools/install-hook.sh
 | `tools/build_sitemap.py` | 生成 `sitemap.xml`（只收录站内 URL），`--check` 校验新鲜度 |
 | `tools/build_jsonld.py` | 从 `books.json` 生成 `index.htm` 的 Books JSON-LD 片段，`--check` 校验新鲜度 |
 | `tools/sync_jsonld_posts.py` | 用 `posts.json` 同步 `index.htm` 的 BlogPosting JSON-LD 片段（保留历史条目，按 URL 去重） |
-| `tools/subset_font.py` | 下载并子集化 Noto Serif SC（woff2） |
-| `tools/check.sh` | 预推送 / CI 校验：schema / 封面 / JSON-LD / 预渲染 / feed / sitemap / 缩进 / Bootstrap 裁剪一致性 |
+| `tools/subset_font.py` | 读取渲染后的衬线文本，按字重下载并子集化 Noto Serif SC（woff2） |
+| `tools/check.sh` | 预推送 / CI 校验：schema / 封面 / JSON-LD / 预渲染 / feed / sitemap / 缩进 / Service Worker 预缓存 / Bootstrap 裁剪一致性 |
 | `tools/reindent_html.py` | 统一 `index.htm` 缩进（tab；`--check` 只检查，`--verify` 重排后比对 DOM 等价，不等价回滚） |
 | `tools/check_bootstrap.py` | 源码用到的 Bootstrap 类是否存在于裁剪产物、`data-bs-toggle` 是否指向已打包组件；`--rebuild-check` 另比对产物哈希 |
 | `tools/bs-build/` | Bootstrap 按需构建（`bs.scss` 白名单工具类 + `bs-js.js` 只打包 collapse） |
@@ -224,9 +228,10 @@ git push origin gh-pages
 
 - **Bootstrap 是裁剪产物，加类前得先改构建源**：`vendor/bootstrap/` 由 `tools/bs-build/` 生成，新增 Bootstrap 工具类要补进 `bs.scss` 的 `$bs-keep-utilities` 再 `npm run build`；漏补会被 `check_bootstrap.py` 拦下（裁剪后也没有 `.btn` 基类，按钮统一用 `btn-accent` 系列）
 - **预渲染内容需刷新**：修改 `books.json` / `posts.json` / `data/social-links.json` 后要跑 `tools/build_content.py`，`check.sh` 会校验其新鲜度
-- **字体会随内容漂移**：新增文章或修改 HTML 引入新 CJK 字符时，需重跑 `tools/subset_font.py` 更新字体（脚本只统计页面相关文件，不再把文档字符算进子集）
+- **字体会随内容漂移**：新增文章或修改 HTML 引入新的衬线文本字符时，需重跑 `tools/subset_font.py`（需要 Playwright + fonttools/brotli；脚本只统计实际用衬线字体的文本节点，并按 400 / 700 字重分别子集化）
 - **feed.xml / sitemap.xml 需手动重建**：抓取文章后跑 `build_feed.py`；`sitemap.xml` 只收录站内首页，书籍/文章的外链按 sitemap 协议不再写入
 - **文章摘要需额外请求**：`fetch_posts.py --summary` 会逐篇访问博客页面，10 篇约 10-15 秒
+- **翻译 Tab 封面仍会在首屏加载**：隐藏的 `.tab-pane` 里的图片即使带 `loading="lazy"` 也会被浏览器提前请求；要彻底延后需在 Tab 激活后再挂载图片，会牺牲无 JS 时的翻译 Tab 封面
 
 ## 协议
 
