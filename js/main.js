@@ -235,9 +235,9 @@
 					"inLanguage": "zh-CN"
 				};
 				if (b.type === "original") {
-					entry.author = { "@id": "https://www.owlman.cn/#owlman" };
+					entry.author = { "@id": "https://owlman.cn/#owlman" };
 				} else {
-					entry.translator = { "@id": "https://www.owlman.cn/#owlman" };
+					entry.translator = { "@id": "https://owlman.cn/#owlman" };
 				}
 				return entry;
 			});
