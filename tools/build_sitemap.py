@@ -26,7 +26,7 @@ if sys.stderr.encoding and sys.stderr.encoding.lower().replace("-", "") != "utf8
 
 TOOLS_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = TOOLS_DIR.parent
-SITE_BASE = "https://owlman.cn"
+SITE_BASE = "https://www.owlman.cn"
 DEFAULT_OUTPUT = PROJECT_DIR / "sitemap.xml"
 
 

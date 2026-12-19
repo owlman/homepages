@@ -27,7 +27,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = TOOLS_DIR.parent
 BOOKS_FILE = PROJECT_DIR / "books.json"
 INDEX_FILE = PROJECT_DIR / "index.htm"
-PERSON_ID = "https://owlman.cn/#owlman"
+PERSON_ID = "https://www.owlman.cn/#owlman"
 
 # 匹配 JSON-LD 内整个 Books 数组：{ "@type": "Book", ... }, ... } 的逐行形式
 BOOKS_LINE_PATTERN = re.compile(

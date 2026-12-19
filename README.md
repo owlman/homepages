@@ -1,10 +1,10 @@
-# MyHome — owlman.cn
+# MyHome — www.owlman.cn
 
 > 凌杰（网名 owlman）的个人主页 —— 技术作家、译者与 AI Agent 实践者。
 > 汇聚博客、出版作品、社交账号等外链，作为个人网络存在的统一入口。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222222?logo=githubpages)](https://owlman.cn/)
+[![GitHub Pages](https://img.shields.io/badge/deploy-GitHub%20Pages-222222?logo=githubpages)](https://www.owlman.cn/)
 [![Tech](https://img.shields.io/badge/stack-HTML%20%2B%20CSS%20%2B%20JS-orange)](#技术栈)
 [![No page build](https://img.shields.io/badge/page%20build-none-success)](#快速开始)
 
@@ -12,7 +12,7 @@
 
 ## 预览
 
-线上版本：[https://owlman.cn](https://owlman.cn)
+线上版本：[https://www.owlman.cn](https://www.owlman.cn)
 
 ![首页预览](img/og-image.png)
 
@@ -36,7 +36,7 @@
 - **Bootstrap 5.3.3**（本地化到 `vendor/bootstrap/`，**按需构建**：只含 grid / nav / navbar / collapse 与白名单工具类——CSS 227.4 → 83.7 KB（gzip 30.3 → 12.2），JS 78.8 → 18.2 KB（gzip 23.3 → 6.1）；源码在 `tools/bs-build/`）
 - **Noto Serif SC** 衬线字体（按实际渲染的衬线文本分字重子集化：400 约 10 字、700 约 119 字，两个 woff2 合计约 24 KB，存于 `vendor/fonts/`）
 - **内联 SVG sprite**（无图标字体）
-- **GitHub Pages** + `CNAME` 自定义域名 `owlman.cn`
+- **GitHub Pages** + `CNAME` 自定义域名 `www.owlman.cn`
 
 ## 目录结构
 
@@ -50,7 +50,7 @@ homepages/
 ├── site.webmanifest       # PWA 配置
 ├── sw.js                  # Service Worker：网络优先 + 离线缓存
 ├── robots.txt
-├── CNAME                  # owlman.cn
+├── CNAME                  # www.owlman.cn
 ├── .gitattributes         # 构建产物按字节保存；源码/文档统一 LF
 ├── .nojekyll              # 关闭 GitHub Pages 的 Jekyll 处理
 ├── .github/workflows/     # CI：check.sh + 本地评估
@@ -194,8 +194,7 @@ python tools/subset_font.py --dry-run          # 只看字符统计，不下载
 ## 部署
 
 - GitHub Pages（`gh-pages` 分支），`git push` 后自动部署
-- 自定义域名 `owlman.cn`（通过 `CNAME` 文件绑定，不要删除）
-- `www.owlman.cn` 作为 www 变体由 GitHub Pages 自动 301 重定向到 `owlman.cn`，TLS 证书同时覆盖 apex 与 www
+- 自定义域名 `www.owlman.cn`（通过 `CNAME` 文件绑定，不要删除）
 - 每次 push / PR 由 `.github/workflows/checks.yml` 运行 `tools/check.sh` 与本地评估
 
 ```bash

@@ -5,7 +5,7 @@
   python tools/build_feed.py --dry-run    # 只打印到 stdout，不写文件
   python tools/build_feed.py --check      # 只检查 feed.xml 是否最新，不写文件
 
-生成物部署到 GitHub Pages 后可通过 https://owlman.cn/feed.xml 访问。
+生成物部署到 GitHub Pages 后可通过 https://www.owlman.cn/feed.xml 访问。
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ PROJECT_DIR = TOOLS_DIR.parent
 POSTS_FILE = PROJECT_DIR / "posts.json"
 FEED_FILE = PROJECT_DIR / "feed.xml"
 
-SITE_URL = "https://owlman.cn"
+SITE_URL = "https://www.owlman.cn"
 SITE_TITLE = "凌杰的个人网站"
 SITE_AUTHOR = "凌杰 (owlman)"
 SITE_DESC = "计算机专业领域的技术作家、翻译与自由软件开发者"

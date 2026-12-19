@@ -73,7 +73,7 @@ def merge(posts: list[dict], history: list[tuple[str, str, str]]) -> list[tuple[
 def render(items: list[tuple[str, str, str]]) -> str:
     lines = [
         '\t\t\t\t{"@type": "BlogPosting", "headline": %s, "url": "%s", "datePublished": "%s", '
-        '"author": {"@id": "https://owlman.cn/#owlman"}, "inLanguage": "zh-CN"}'
+        '"author": {"@id": "https://www.owlman.cn/#owlman"}, "inLanguage": "zh-CN"}'
         % (json.dumps(title, ensure_ascii=False), url, date)
         for date, title, url in items
     ]
