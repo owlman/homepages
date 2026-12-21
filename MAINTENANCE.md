@@ -1,6 +1,6 @@
 # 维护指南
 
-本文档记录 MyHome (www.owlman.cn) 的结构、设计约定、关键决策与维护要点，供日后维护参考。
+本文档记录 MyHome (owlman.cn) 的结构、设计约定、关键决策与维护要点，供日后维护参考。
 
 ## 目录
 
@@ -50,7 +50,7 @@ MyHome/
 ├── sitemap.xml            # 站点地图（build_sitemap.py 生成，只含站内首页）
 ├── site.webmanifest       # PWA 配置
 ├── sw.js                  # Service Worker：网络优先 + 离线缓存
-├── CNAME                  # 自定义域名 (www.owlman.cn)
+├── CNAME                  # 自定义域名 (owlman.cn)
 ├── .nojekyll              # 关闭 GitHub Pages 的 Jekyll 处理
 ├── .github/workflows/checks.yml  # CI：check.sh + 本地评估
 ├── css/
@@ -371,7 +371,7 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 3. **头像/favicon**：源文件是 `me.png`，favicon 系列（16/32/180/192/512）必须**用 Pillow 从 me.png 重新生成**，否则浏览器标签页与实际头像不一致。
 4. **深色模式默认**：主题优先级为「localStorage 手动选择 > 系统 prefers-color-scheme > 深色」。首次访问若系统为浅色则直接浅色；用户手动切换后以手动选择为准（localStorage key：`owlman-theme`）。如需重置，清除 localStorage 即可。
 5. **GitHub Pages 部署**：gh-pages 分支，push 后自动部署。
-6. **CNAME 文件**：保持不变（`www.owlman.cn`），删除会导致域名失效。
+6. **CNAME 文件**：保持 apex `owlman.cn`（不要写 `www.`）；GitHub Pages 以 apex 为主域时会自动把 `www.owlman.cn` 301 重定向到 apex，并为 apex + www 签发证书。删除 CNAME 会导致域名失效。
 7. **本地测试 CSS 修改**：浏览器可能缓存旧 CSS，刷新时**加查询参数**（如 `index.htm?v=2`）强制重新加载，避免看到陈旧版本误导。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
 9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`），数据源是 `data/social-links.json`，改完跑 `python tools/build_content.py`；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。两处顺序目前不同：Hero 按使用频率（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS），侧栏按内容价值（推特 → 豆瓣 → 博客园 → GitHub）。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
@@ -470,8 +470,8 @@ foreach ($id in $ids) {
 
 1. **JSON Schema 校验**：`books.json`、`posts.json`、`data/social-links.json` 必须通过各自的 schema。
 2. **文件存在性校验**：`books.json` 中 `cover` 字段指向的图片必须真实存在。
-3. **sitemap 合规性**：`sitemap.xml` 的 `<loc>` 必须全部属于 `www.owlman.cn` 且包含首页（外站的作品/文章链接按协议不收录）。
-4. **Playwright 抓取线上版**：访问 `https://www.owlman.cn/`，渲染后输出 Markdown 摘要 + 全页截图，便于发现仅在运行时显现的问题。
+3. **sitemap 合规性**：`sitemap.xml` 的 `<loc>` 必须全部属于 `owlman.cn` 且包含首页（外站的作品/文章链接按协议不收录）。
+4. **Playwright 抓取线上版**：访问 `https://owlman.cn/`，渲染后输出 Markdown 摘要 + 全页截图，便于发现仅在运行时显现的问题。
 
 默认输出落在项目内 `out/`（`out/render.md` 与 `out/full.png`），可用 `--output-dir` 改写：
 

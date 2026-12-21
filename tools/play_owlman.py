@@ -7,7 +7,7 @@
   4. Playwright 线上渲染 —— 抓取 owlman.cn 并输出 Markdown 摘要 + 全页截图
 
 用法：
-  python tools/play_owlman.py [--output-dir out] [--url https://www.owlman.cn]
+  python tools/play_owlman.py [--output-dir out] [--url https://owlman.cn]
   python tools/play_owlman.py --fetch            # 先用 fetch_posts.py 同步博客园，再校验
   python tools/play_owlman.py --skip-live        # 仅做本地校验（不开浏览器）
 """
@@ -54,7 +54,7 @@ DATA_FILES = {
     "social-links": PROJECT_DIR / "data" / "social-links.json",
 }
 
-URL_DEFAULT = "https://www.owlman.cn"
+URL_DEFAULT = "https://owlman.cn"
 
 
 # ===================================================================
@@ -118,11 +118,11 @@ def check_sitemap() -> list[str]:
         (el.text or "").strip() for el in root.findall("sm:url/sm:loc", ns)
     ]
     issues: list[str] = []
-    home = "https://www.owlman.cn/"
+    home = "https://owlman.cn/"
     if home not in locs:
         issues.append(f"sitemap 缺少首页: {home}")
     for loc in locs:
-        if urlparse(loc).netloc != "www.owlman.cn":
+        if urlparse(loc).netloc != "owlman.cn":
             issues.append(f"sitemap 含跨站 URL（sitemap 协议要求同 host）: {loc}")
     return issues
 

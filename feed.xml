@@ -2,9 +2,9 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>凌杰的个人网站</title>
   <subtitle>计算机专业领域的技术作家、翻译与自由软件开发者</subtitle>
-  <link href="https://www.owlman.cn/" rel="alternate" type="text/html" />
-  <link href="https://www.owlman.cn/feed.xml" rel="self" />
-  <id>https://www.owlman.cn/</id>
+  <link href="https://owlman.cn/" rel="alternate" type="text/html" />
+  <link href="https://owlman.cn/feed.xml" rel="self" />
+  <id>https://owlman.cn/</id>
   <updated>2026-12-20T00:00:00Z</updated>
   <author><name>凌杰 (owlman)</name></author>
   <entry>
