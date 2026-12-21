@@ -69,7 +69,9 @@ def fetch_page(blog_url: str, page: int) -> str:
 def _normalize_title(raw: str) -> str:
     """去 HTML 标签、折叠空白"""
     text = re.sub(r"<[^>]+>", "", raw)
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
+    # 清理标题冒号后的多余空格（如「系列名： 主题」），与页面 chip 拆分保持一致
+    return re.sub(r"([：:])\s+", r"\1", text)
 
 
 def parse_posts(html: str) -> list[dict]:
