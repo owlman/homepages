@@ -990,7 +990,7 @@ html {
 .project-card .project-card-desc {
     margin: 0;
     max-width: none;
-    font-size: 0.9rem;
+    font-size: 1rem;
     color: var(--tw-muted);
     line-height: 1.65;
     min-height: calc(1.65em * 2);

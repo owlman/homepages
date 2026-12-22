@@ -99,7 +99,7 @@ python tools/play_owlman.py --skip-live
 
 查看 `git diff --stat` 确认只改了预期文件；典型结果是更新了 `posts.json` 或 `projects.json`、`index.htm`，文章更新还会改 `feed.xml` 和可能改字体文件。
 
-> 仅更新 JSON 内容通常不需要改 CSS/JS。如果本次同时改了 CSS 或 JS，记得同步更新 `index.htm` 中的 `?v=` 版本号（当前为 `20261222d`）。
+> 仅更新 JSON 内容通常不需要改 CSS/JS。如果本次同时改了 CSS 或 JS，记得同步更新 `index.htm` 中的 `?v=` 版本号（当前为 `20261222e`）。
 
 ## 3. 提交与发布
 

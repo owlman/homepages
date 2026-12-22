@@ -8,7 +8,7 @@
   },
   "Tetris": {
     "category": "游戏",
-    "description_zh": "2006 年 C#/WinForms 手绘俄罗斯方块；2026 年修复闪烁、补测试与中英界面。"
+    "description_zh": "2006 年手绘 C# 俄罗斯方块，2026 年修复闪烁并补 90 项测试。"
   },
   "pythonShell": {
     "category": "工具",
