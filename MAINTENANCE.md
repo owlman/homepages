@@ -333,7 +333,7 @@ IIFE 形式，关键函数：
 
 ### `sw.js`
 
-Service Worker：只处理同源 GET，网络优先；在线请求成功时写入缓存，离线回退缓存，导航请求兜底 `./index.htm`；`PRECACHE` 预缓存页面核心资源与 15 张封面。`tools/check.sh` 会校验 `PRECACHE` 中文件都存在且所有 `img/books/*.webp` 都已列入（新增封面后记得同步）。缓存名为 `owlman-static-v1`，修改预缓存清单或离线策略时同步 bump 版本。
+Service Worker：只处理同源 GET，网络优先；在线请求成功时写入缓存，离线回退缓存，导航请求兜底 `./index.htm`；带 `?v=` 的 CSS/JS 离线时会回退匹配预缓存的无查询路径；`PRECACHE` 预缓存页面核心资源与 15 张封面。`tools/check.sh` 会校验 `PRECACHE` 中文件都存在且所有 `img/books/*.webp` 都已列入（新增封面后记得同步）。缓存名为 `owlman-static-v1`，修改预缓存清单或离线策略时同步 bump 版本。
 
 ### `books.json` / `posts.json`
 
@@ -376,7 +376,7 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 4. **深色模式默认**：主题优先级为「localStorage 手动选择 > 系统 prefers-color-scheme > 深色」。首次访问若系统为浅色则直接浅色；用户手动切换后以手动选择为准（localStorage key：`owlman-theme`）。如需重置，清除 localStorage 即可。
 5. **GitHub Pages 部署**：gh-pages 分支，push 后自动部署。
 6. **CNAME 文件**：保持 apex `owlman.cn`（不要写 `www.`）；GitHub Pages 以 apex 为主域时会自动把 `www.owlman.cn` 301 重定向到 apex，并为 apex + www 签发证书。删除 CNAME 会导致域名失效。
-7. **本地测试 CSS 修改**：浏览器可能缓存旧 CSS，刷新时**加查询参数**（如 `index.htm?v=2`）强制重新加载，避免看到陈旧版本误导。
+7. **CSS / JS 缓存与版本参数**：`index.htm` 引用 `css/style.css?v=...` 与 `js/main.js?v=...`，改样式或脚本后同步更新版本号（当前 `20261222`），避免出现新 HTML 配旧 CSS 的错配；浏览器缓存异常时硬刷新（Ctrl+F5）或给页面加查询参数强制重载。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
 9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`），数据源是 `data/social-links.json`，改完跑 `python tools/build_content.py`；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。两处顺序目前不同：Hero 按使用频率（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS），侧栏按内容价值（推特 → 豆瓣 → 博客园 → GitHub）。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
 10. **`tools/check.sh` 跳过项**：未安装 `jsonschema` 时，schema 校验会显示 `[SKIP]`；未安装 `tools/bs-build/node_modules` 时，Bootstrap 产物哈希校验也会显示 `[SKIP]`（CI 会完整安装）。新工作区先 `pip install -r requirements-dev.txt`、必要时 `cd tools/bs-build && npm ci` 再跑 `check.sh` 才能完整生效。
@@ -468,6 +468,7 @@ foreach ($id in $ids) {
 | 2026-12-16 | 稳定性与工程化：localStorage 访问加 try/catch + `.js/.reveal` 2 秒兜底，避免存储不可用时整页主体不可见；新增 `tools/build_content.py` 把作品/文章/社交数据预渲染进 `index.htm`（无 JS 抓取与 `file://` 也有内容，fetch 失败保留静态内容）；sitemap 改为只收录站内 URL；`check.sh` 修正 schema 路径、`set -e` 吞错误、Bootstrap 跳过却报通过，并新增生成物新鲜度/缩进校验；修复 `build_jsonld.py` 在 BlogPosting 后改写时丢失尾逗号导致 JSON-LD 非法、硬编码 15 本书；`play_owlman.py` 延迟导入 Playwright；`fetch_posts.py` 摘要不再以逗号截断；新增 GitHub Actions CI 与 `.nojekyll`；清理重复 schema 与 `img/icons/` 死资源；文档同步 |
 | 2026-12-16 | 后续优化：字体改为按实际渲染的衬线文本分字重子集化（约 468 KB → 24 KB）；新增 PWA maskable 图标与 `sw.js`（网络优先 + 离线缓存，封面纳入预缓存）；导航 scrollspy 改为滚动位置计算并加 `aria-current`；CI action 升级到 Node 24 版本 |
 | 2026-12-22 | 设计打磨：首屏新增「最近更新」文章入口并补社交图标 `title`；侧栏社区区改名「常逛的社区」并说明平台首页入口；联系区文案聚焦技术写作/翻译/AI Agent，新增邮箱复制按钮与 `aria-live` 反馈；移动端侧栏/页脚/联系链接/导航按钮/回到顶部触控目标补到 44px，回到顶部在页脚进入视口时收起；作品封面标题提级、年份徽章弱化 |
+| 2026-12-22 | 「最近更新」改为衬线标题 + 无衬线小标签 + 箭头，链接显式处理 `:link/:visited` 为白色；CSS/JS 引用加 `?v=20261222` 版本参数，SW 离线匹配忽略查询串 |
 
 ## 评估工具
 

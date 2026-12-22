@@ -96,7 +96,16 @@ self.addEventListener("fetch", function (event) {
 				return response;
 			})
 			.catch(function () {
-				return caches.match(request).then(function (cached) {
+				// CSS / JS 带 ?v=版本参数；离线兜底时优先按原 URL 匹配，再回退到不带查询串的预缓存
+				var matched = caches.match(request);
+				if (url.search) {
+					var cleanUrl = new URL(url.href);
+					cleanUrl.search = "";
+					matched = matched.then(function (cached) {
+						return cached || caches.match(cleanUrl.href);
+					});
+				}
+				return matched.then(function (cached) {
 					if (cached) {
 						return cached;
 					}
