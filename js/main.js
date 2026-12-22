@@ -95,6 +95,7 @@
 		initReadingProgress();
 		initTabs();
 		initNavScrollspy();
+		initEmailCopy();
 		registerServiceWorker();
 
 		// 预渲染的静态文章先套用移动端折叠，数据刷新后再应用一次
@@ -142,6 +143,34 @@
 			return { series: "", main: raw };
 		}
 		return { series: series, main: main };
+	}
+
+	function renderHeroLatest(posts) {
+		var box = document.getElementById("hero-latest");
+		if (!box) {
+			return;
+		}
+		if (!posts || posts.length === 0) {
+			box.innerHTML = "";
+			return;
+		}
+		var p = posts[0];
+		var parts = splitPostTitle(p.title);
+		var date = p.date || "";
+		box.innerHTML =
+			'<span class="hero-latest-label">最近更新</span>' +
+			'<a class="hero-latest-link" target="_blank" rel="noopener noreferrer" href="' +
+			escapeHtml(p.url) +
+			'">' +
+			escapeHtml(parts.main) +
+			"</a>" +
+			(date
+				? '<time class="hero-latest-date" datetime="' +
+				  escapeHtml(date) +
+				  '">' +
+				  escapeHtml(date) +
+				  "</time>"
+				: "");
 	}
 
 	function renderGrid(el, list) {
@@ -300,6 +329,7 @@
 				return r.json();
 			})
 			.then(function (posts) {
+				renderHeroLatest(posts);
 				grid.innerHTML = posts
 					.map(function (p) {
 						var parts = splitPostTitle(p.title);
@@ -358,7 +388,12 @@
 			.then(function (links) {
 				var html = links
 					.map(function (l) {
-						var attrs = 'aria-label="' + escapeHtml(l.label) + '"';
+						var attrs =
+							'aria-label="' +
+							escapeHtml(l.label) +
+							'" title="' +
+							escapeHtml(l.label) +
+							'"';
 						if (l.external) {
 							attrs += ' target="_blank" rel="noopener noreferrer"';
 						}
@@ -424,16 +459,35 @@
 		if (!btn) {
 			return;
 		}
-		window.addEventListener("scroll", function () {
-			if (window.scrollY > 400) {
-				btn.classList.add("show");
-			} else {
-				btn.classList.remove("show");
+		var footer = document.querySelector(".footer");
+		var ticking = false;
+		function update() {
+			ticking = false;
+			var show = window.scrollY > 400;
+			// 页脚进入视口后收起，避免固定按钮遮挡页脚链接/内容
+			if (footer) {
+				var footerTop = footer.getBoundingClientRect().top;
+				if (footerTop < window.innerHeight - 24) {
+					show = false;
+				}
 			}
-		});
+			btn.classList.toggle("show", show);
+		}
+		window.addEventListener(
+			"scroll",
+			function () {
+				if (!ticking) {
+					ticking = true;
+					window.requestAnimationFrame(update);
+				}
+			},
+			{ passive: true }
+		);
+		window.addEventListener("resize", update);
 		btn.addEventListener("click", function () {
 			window.scrollTo({ top: 0, behavior: "smooth" });
 		});
+		update();
 	}
 
 	function registerServiceWorker() {
@@ -443,6 +497,65 @@
 		window.addEventListener("load", function () {
 			navigator.serviceWorker.register("sw.js").catch(function (err) {
 				console.warn("Service Worker 注册失败:", err);
+			});
+		});
+	}
+
+	function copyText(text) {
+		if (navigator.clipboard && window.isSecureContext) {
+			return navigator.clipboard.writeText(text);
+		}
+		return new Promise(function (resolve, reject) {
+			var ta = document.createElement("textarea");
+			ta.value = text;
+			ta.setAttribute("readonly", "");
+			ta.style.position = "fixed";
+			ta.style.opacity = "0";
+			document.body.appendChild(ta);
+			ta.select();
+			try {
+				if (document.execCommand("copy")) {
+					resolve();
+				} else {
+					reject(new Error("copy failed"));
+				}
+			} catch (e) {
+				reject(e);
+			} finally {
+				ta.remove();
+			}
+		});
+	}
+
+	function initEmailCopy() {
+		var buttons = document.querySelectorAll(".contact-copy[data-copy]");
+		if (buttons.length === 0) {
+			return;
+		}
+		var status = document.getElementById("copyStatus");
+		buttons.forEach(function (btn) {
+			// 默认 hidden，确认 JS 可用后再显示，避免无脚本时留下无效按钮
+			btn.hidden = false;
+			btn.addEventListener("click", function () {
+				var text = btn.getAttribute("data-copy") || "";
+				copyText(text)
+					.then(function () {
+						btn.classList.add("is-copied");
+						btn.setAttribute("aria-label", "已复制邮箱 " + text);
+						if (status) {
+							status.textContent = "已复制邮箱：" + text;
+						}
+						window.clearTimeout(btn._copyTimer);
+						btn._copyTimer = window.setTimeout(function () {
+							btn.classList.remove("is-copied");
+							btn.setAttribute("aria-label", "复制邮箱 " + text);
+						}, 1800);
+					})
+					.catch(function () {
+						if (status) {
+							status.textContent = "复制失败，请手动选择邮箱地址";
+						}
+					});
 			});
 		});
 	}

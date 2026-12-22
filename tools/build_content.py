@@ -133,7 +133,10 @@ def render_posts(posts: list[dict]) -> list[str]:
 def render_social(links: list[dict]) -> list[str]:
     lines = []
     for link in links:
-        attrs = 'aria-label="%s"' % escape_html(link["label"])
+        attrs = 'aria-label="%s" title="%s"' % (
+            escape_html(link["label"]),
+            escape_html(link["label"]),
+        )
         if link.get("external"):
             attrs += ' target="_blank" rel="noopener noreferrer"'
         lines.append(
@@ -142,6 +145,26 @@ def render_social(links: list[dict]) -> list[str]:
             % (escape_html(link["href"]), attrs, escape_html(link["id"]))
         )
     return lines
+
+
+def render_hero_latest(posts: list[dict]) -> list[str]:
+    """首屏「最近更新」：取 posts.json 第一条（最新文章）。"""
+    if not posts:
+        return []
+    p = posts[0]
+    _, main = split_post_title(p.get("title", ""))
+    date = p.get("date", "")
+    time_html = (
+        '<time class="hero-latest-date" datetime="%s">%s</time>'
+        % (escape_html(date), escape_html(date))
+        if date
+        else ""
+    )
+    return [
+        '<span class="hero-latest-label">最近更新</span>'
+        '<a class="hero-latest-link" target="_blank" rel="noopener noreferrer" href="%s">%s</a>'
+        "%s" % (escape_html(p["url"]), escape_html(main), time_html)
+    ]
 
 
 def replace_element_inner(html: str, elem_id: str, content_lines: list[str]) -> str:
@@ -195,6 +218,7 @@ def build_html(html: str, books: list[dict], posts: list[dict], links: list[dict
     html = replace_element_inner(html, "tab-translation-grid", render_books(translation))
     html = replace_element_inner(html, "posts-grid", render_posts(posts))
     html = replace_element_inner(html, "hero-social", render_social(links))
+    html = replace_element_inner(html, "hero-latest", render_hero_latest(posts))
     html = update_count(html, "count-original", len(original))
     html = update_count(html, "count-translation", len(translation))
     return html

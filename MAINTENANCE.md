@@ -198,13 +198,14 @@ python tools/build_sitemap.py   # sitemap.xml（只有站内首页）
 - QQ 邮箱：`owl2008@qq.com` + 国内 标签
 - Gmail：`jie.owl2008@gmail.com` + 国际 标签
 
-`index.htm` 搜索 `contact-email` 修改对应 `<p>` 块。
+- 每个邮箱右侧有 `.contact-copy` 复制按钮：`data-copy` 保存邮箱地址，默认 `hidden`，`initEmailCopy()` 初始化后显示；无 JS 时自动隐藏
+- `index.htm` 搜索 `contact-email` 修改对应 `<p>` 块；改邮箱时同步 `mailto:`、`data-copy`、`aria-label` 文案，并保留 `#copyStatus`（`aria-live`）状态区
 
 ### 修改社交链接
 
 **Hero 图标条由数据驱动**：[`data/social-links.json`](data/social-links.json) 是唯一数据源，`js/main.js` 的 `renderSocial()` 渲染，`tools/build_content.py` 预渲染到 `index.htm` 的 `#hero-social`。顺序由 JSON 决定：推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS（RSS 指向站内 `/feed.xml`，`external: false`）。
 
-侧栏「网际存在」是带用途说明的手写文字链接（当前：推特 → 豆瓣 → 博客园 → GitHub），新增社交平台时这里也要手动补。联系区不再放图标条，只展示两个邮箱。
+侧栏「网际存在」是带用途说明的手写文字链接（当前：推特 → 豆瓣 → 博客园 → GitHub），新增社交平台时这里也要手动补。联系区不再放图标条，只展示两个邮箱和复制按钮。
 
 图标定义在 SVG sprite 顶部（搜索 `<svg xmlns`）。新增图标：到 simple-icons CDN 下载对应 `.svg`，提取 `<path d="...">` 内联为 `<symbol id="i-xxx">`。
 
@@ -250,7 +251,8 @@ python tools/build_sitemap.py   # sitemap.xml（只有站内首页）
 - **主题切换**：CSS `transition` 0.4s 颜色过渡；默认跟随系统，用户手动切换后以用户选择为准
 - **滚动**：CSS `scroll-behavior: smooth`，section 有 `scroll-margin-top: 70px` 防 sticky 导航遮挡
 - **阅读进度条**：顶部 3px 渐变细线（`#readingProgress`）
-- **回到顶部**：滚动 > 400px 时显示
+- **回到顶部**：滚动 > 400px 时显示；页脚进入视口后收起，避免遮挡页脚链接
+- **触控目标**：移动端导航按钮、主题按钮、Hero 社交、侧栏/页脚链接、联系邮箱与复制按钮、回到顶部均不小于 44px
 - **Tab hash 路由**：URL `#works-original` / `#works-translation` 直接激活对应 Tab
 - **只给可点击元素加 hover**：`.skill-tag`（专长标签）、`.interest-icon`（兴趣图标）都是静态展示，不要加 hover 变色 / 缩放，否则用户会以为能点
 - **移动端文章折叠**：`#posts-grid` 在 ≤767.98px 只显示前 5 篇（`posts-collapsed` 用 `:nth-child(n + 6)` 隐藏），`#postsMore` 按钮文案由 JS 注入为「展开其余 N 篇」，点击展开后按钮自行隐藏；桌面端按钮始终隐藏（`.posts-more-wrap` 默认 `display:none`）
@@ -304,7 +306,7 @@ npm run build        # sass 编译 bs.scss + esbuild 打包 collapse
   - `<main>`：#about（简介+侧栏） / #works（作品） / #posts（文章） / #contact（联系）
   - `<button id="backToTop">`：回到顶部
   - `<footer>`：快速锚点 + 版权
-- 预渲染内容：#hero-social、#tab-original-grid、#tab-translation-grid、#posts-grid 的初始 HTML 由 `tools/build_content.py` 生成，不要手改（`check.sh` 会校验）
+- 预渲染内容：#hero-latest、#hero-social、#tab-original-grid、#tab-translation-grid、#posts-grid 的初始 HTML 由 `tools/build_content.py` 生成，不要手改（`check.sh` 会校验）
 - `<script>`：bootstrap.collapse.min.js（按需构建）→ main.js
 
 ### `css/style.css`
@@ -321,9 +323,11 @@ IIFE 形式，关键函数：
 - `systemTheme()`：读取系统深浅色偏好
 - `applyTheme()`：切换 `data-bs-theme`，同步主题按钮 `aria-label` 与 `theme-color`
 - `loadBooks()` / `loadPosts()`：fetch JSON + 渲染；失败时保留预渲染内容
-- `renderSocial()`：读取社交 JSON 渲染 Hero 图标条
+- `renderHeroLatest(posts)`：用最新一篇文章更新首屏「最近更新」入口（系列名去掉，只显示主题与日期）
+- `renderSocial()`：读取社交 JSON 渲染 Hero 图标条，并写入 `aria-label` 与 `title`
 - `updateJsonLd(books)`：从 `books.json` 动态覆盖 JSON-LD Book 实体（消除 HTML 硬编码双源）
-- `initReveal()` / `initBackToTop()` / `initReadingProgress()` / `initTabs()` / `initNavScrollspy()`：交互初始化（Tab 支持左右方向键、Home / End；scrollspy 按滚动位置高亮当前 section 并设置 `aria-current`）
+- `initBackToTop()`：滚动 > 400px 显示，页脚进入视口时收起；`initEmailCopy()` / `copyText()`：邮箱复制按钮与 `aria-live` 反馈
+- `initReveal()` / `initReadingProgress()` / `initTabs()` / `initNavScrollspy()`：交互初始化（Tab 支持左右方向键、Home / End；scrollspy 按滚动位置高亮当前 section 并设置 `aria-current`）
 - `registerServiceWorker()`：http(s) 下注册 `sw.js`（`file://` 跳过）
 - 初始化完成后设 `window.__owlmanBooted = true`，与 head 内联脚本的 2 秒兜底配合
 
@@ -361,7 +365,7 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 
 ## 侧栏外链图标约定
 
-侧栏「常去社区」的 6 个外链（异步社区 / 哔哩哔哩 / YouTube / CSDN / 博客园 / 知乎）统一用 `#i-external`（Bootstrap Icons `box-arrow-up-right`），表示「点了会离开本站」。
+侧栏「常逛的社区」的 6 个外链（异步社区 / 哔哩哔哩 / YouTube / CSDN / 博客园 / 知乎）统一用 `#i-external`（Bootstrap Icons `box-arrow-up-right`），表示「点了会离开本站」。标题下的小字说明这些是平台首页入口，个人账号见上方「网际存在」。
 这几项是跳转、不是折叠，历史上一度误用 `#i-chevron-right`，会让用户以为可以展开下级菜单。
 
 ## 易踩坑点
@@ -377,7 +381,7 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`），数据源是 `data/social-links.json`，改完跑 `python tools/build_content.py`；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。两处顺序目前不同：Hero 按使用频率（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS），侧栏按内容价值（推特 → 豆瓣 → 博客园 → GitHub）。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
 10. **`tools/check.sh` 跳过项**：未安装 `jsonschema` 时，schema 校验会显示 `[SKIP]`；未安装 `tools/bs-build/node_modules` 时，Bootstrap 产物哈希校验也会显示 `[SKIP]`（CI 会完整安装）。新工作区先 `pip install -r requirements-dev.txt`、必要时 `cd tools/bs-build && npm ci` 再跑 `check.sh` 才能完整生效。
 11. **`index.htm` 缩进规范**：全文统一 **tab 缩进**；属性续行比标签首行多一级；`<script>` / `<style>` / HTML 注释块内部原样保留。改动 HTML 结构后可用 `python tools/reindent_html.py index.htm --verify` 统一排版（重排后自动比对重排前后的 DOM，不等价则回滚；脚本幂等，已规范时直接跳过），`--check` 只检查不写入，已接入 `check.sh`。
-12. **预渲染与生成物**：`#hero-social` / 两个作品网格 / `#posts-grid` 的初始 HTML 由 `build_content.py` 生成；改 `books.json` / `posts.json` / `data/social-links.json` 后必须重跑，否则 `check.sh` 报错。JSON-LD Books 用 `build_jsonld.py --update`，BlogPosting 用 `sync_jsonld_posts.py`，feed / sitemap 分别用 `build_feed.py` / `build_sitemap.py`。
+12. **预渲染与生成物**：`#hero-latest` / `#hero-social` / 两个作品网格 / `#posts-grid` 的初始 HTML 由 `build_content.py` 生成；改 `books.json` / `posts.json` / `data/social-links.json` 后必须重跑，否则 `check.sh` 报错。JSON-LD Books 用 `build_jsonld.py --update`，BlogPosting 用 `sync_jsonld_posts.py`，feed / sitemap 分别用 `build_feed.py` / `build_sitemap.py`。
 
 ## 数据获取小贴士
 
@@ -463,6 +467,7 @@ foreach ($id in $ids) {
 | 2026-12 | Bootstrap 按需构建：`tools/bs-build`（sass + esbuild）只打包 grid / nav / navbar / collapse 与用到的工具类，CSS 227.4→83.7 KB（gzip 30.3→12.2）、JS 78.8→18.2 KB（gzip 23.3→6.1），四视图逐像素零差异；配套 `tools/check_bootstrap.py` 拦截未打包类与 `data-bs-toggle` 指向缺失组件 |
 | 2026-12-16 | 稳定性与工程化：localStorage 访问加 try/catch + `.js/.reveal` 2 秒兜底，避免存储不可用时整页主体不可见；新增 `tools/build_content.py` 把作品/文章/社交数据预渲染进 `index.htm`（无 JS 抓取与 `file://` 也有内容，fetch 失败保留静态内容）；sitemap 改为只收录站内 URL；`check.sh` 修正 schema 路径、`set -e` 吞错误、Bootstrap 跳过却报通过，并新增生成物新鲜度/缩进校验；修复 `build_jsonld.py` 在 BlogPosting 后改写时丢失尾逗号导致 JSON-LD 非法、硬编码 15 本书；`play_owlman.py` 延迟导入 Playwright；`fetch_posts.py` 摘要不再以逗号截断；新增 GitHub Actions CI 与 `.nojekyll`；清理重复 schema 与 `img/icons/` 死资源；文档同步 |
 | 2026-12-16 | 后续优化：字体改为按实际渲染的衬线文本分字重子集化（约 468 KB → 24 KB）；新增 PWA maskable 图标与 `sw.js`（网络优先 + 离线缓存，封面纳入预缓存）；导航 scrollspy 改为滚动位置计算并加 `aria-current`；CI action 升级到 Node 24 版本 |
+| 2026-12-22 | 设计打磨：首屏新增「最近更新」文章入口并补社交图标 `title`；侧栏社区区改名「常逛的社区」并说明平台首页入口；联系区文案聚焦技术写作/翻译/AI Agent，新增邮箱复制按钮与 `aria-live` 反馈；移动端侧栏/页脚/联系链接/导航按钮/回到顶部触控目标补到 44px，回到顶部在页脚进入视口时收起；作品封面标题提级、年份徽章弱化 |
 
 ## 评估工具
 

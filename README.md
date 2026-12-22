@@ -22,11 +22,12 @@
 - **深色模式为默认**：首次访问即深色，可切换主题并写入本地存储；深色下 Hero 与内容区以分隔线分层，不用纯色块拼接
 - **响应式布局**：桌面端主-侧栏，移动端单列；近期文章在手机上只列 5 篇，其余点「展开其余 N 篇」（按钮带 `aria-expanded` 状态）
 - **文章卡整卡可点**：卡片本身是链接，hover 时抬升，右侧「阅读全文 →」只是视觉提示；标题里的「系列名：主题」会把系列名拆成独立的 chip 标签
-- **外链有出站提示**：侧栏「网际存在 / 常去社区」的每条外链带 ↗ 图标，统一 `target="_blank"` + `rel="noopener noreferrer"`
-- **完整 SEO**：OG / Twitter Card / JSON-LD（1 Person + 15 Books + BlogPosting）；首页作品、文章与社交图标由 `tools/build_content.py` 预渲染进 HTML，不执行 JS 的抓取器也能读到
+- **外链有出站提示**：侧栏「网际存在 / 常逛的社区」的每条外链带 ↗ 图标，统一 `target="_blank"` + `rel="noopener noreferrer"`
+- **完整 SEO**：OG / Twitter Card / JSON-LD（1 Person + 15 Books + BlogPosting）；首屏「最近更新」、作品、文章与社交图标由 `tools/build_content.py` 预渲染进 HTML，不执行 JS 的抓取器也能读到
 - **页面运行零构建**：纯静态 HTML + CSS + 原生 JavaScript，没有 webpack / vite 流水线；数据变更后用 Python 脚本刷新预渲染内容（仅维护 Bootstrap 裁剪时需要 node，见下）
 - **离线可访问**：Bootstrap、字体、图标全部本地化，无任何外部 CDN 依赖；Service Worker 缓存核心资源与封面，断网后仍可打开首页
 - **PWA 支持**：`site.webmanifest`（含 `any` / `maskable` 图标）+ 多尺寸 favicon / apple-touch-icon + Service Worker
+- **联系区一键复制**：两个邮箱右侧提供复制按钮，成功后有图标切换与 `aria-live` 提示；无 JS 时按钮自动隐藏
 - **博客一键同步**：`python tools/fetch_posts.py` 从博客园首页抓取文章列表
 - **自动校验**：`tools/check.sh` 覆盖 schema / 封面 / JSON-LD / 预渲染内容 / feed / sitemap / 缩进 / Service Worker 预缓存 / Bootstrap 裁剪一致性，并提供 GitHub Actions 工作流
 
