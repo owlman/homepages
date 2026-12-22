@@ -58,6 +58,7 @@ homepages/
 ├── .gitattributes         # 构建产物按字节保存；源码/文档统一 LF
 ├── .nojekyll              # 关闭 GitHub Pages 的 Jekyll 处理
 ├── .github/workflows/     # CI：check.sh + 本地评估
+├── .dsh/skills/update-recent-content/  # 项目级技能：更新近期文章/项目并发布
 ├── LICENSE                # MIT
 ├── README.md              # 本文件
 ├── MAINTENANCE.md         # 详细维护文档（设计约定、易踩坑、数据获取等）
@@ -161,6 +162,8 @@ bash tools/install-hook.sh
 字段语义、Tab 归属、易踩坑（豆瓣图床防盗链 / 深色模式默认 / 社交顺序等）详见 **[MAINTENANCE.md](./MAINTENANCE.md)**。
 
 > 数据类改动建议顺序：改 JSON → `build_content.py` →（书籍）`build_jsonld.py --update` → `sync_jsonld_posts.py` → `build_feed.py` → `build_sitemap.py`。漏跑任一生成物都会被 `check.sh` 拦下。
+
+> 项目级技能：直接说「更新近期文章」或「更新近期项目」，会使用 `.dsh/skills/update-recent-content/SKILL.md` 中的更新与发布流程。
 
 ## 工具脚本
 

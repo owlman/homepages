@@ -55,6 +55,7 @@ MyHome/
 ├── CNAME                  # 自定义域名 (owlman.cn)
 ├── .nojekyll              # 关闭 GitHub Pages 的 Jekyll 处理
 ├── .github/workflows/checks.yml  # CI：check.sh + 本地评估
+├── .dsh/skills/update-recent-content/SKILL.md  # 项目级技能：更新近期文章/项目
 ├── css/
 │   └── style.css          # 全部自定义样式（含深色模式覆写）
 ├── js/
@@ -492,6 +493,7 @@ foreach ($id in $ids) {
 | 2026-12-22 | 去掉侧栏「常逛的社区」下方的说明文字与对应 `.sidebar-note` 样式 |
 | 2026-12-22 | 从侧栏「常逛的社区」移除博客园（个人博客园入口仍保留在「网际存在」） |
 | 2026-12-22 | 新增「近期项目」区块：接入 GitHub 公开仓库 API，生成 `projects.json`（默认最近 6 个项目，排除本站与 profile 仓库），预渲染项目卡片并加入导航/页脚 |
+| 2026-12-22 | 新增项目级技能 `update-recent-content`（`.dsh/skills/update-recent-content/SKILL.md`），沉淀近期文章与近期项目的抓取、刷新、校验、提交发布流程 |
 
 ## 评估工具
 
