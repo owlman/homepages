@@ -71,7 +71,7 @@ python tools/fetch_projects.py
 
 - 默认按 `pushed_at` 倒序取最近 6 个公开仓库，过滤 fork 和 archived，排除 `homepages`（本站）与 `owlman`（个人资料仓库）。
 - 可用 `--limit N` 调整数量，`--exclude repo` 追加排除，`GITHUB_TOKEN` 环境变量提高 API 额度；未配置时公开 API 限额为每 IP 每小时 60 次请求。
-- 脚本覆盖 `projects.json`；不要手改后再运行抓取脚本，否则手工改动会被覆盖。用 `git diff -- projects.json` 检查名称、描述、语言、Star 和日期。
+- 脚本覆盖 `projects.json`；不要手改后再运行抓取脚本，否则手工改动会被覆盖。展示层修正（分类 chip、中文简介、语言标签）写进 `data/project-overrides.json`（按仓库名索引，字段 `category` / `description_zh` / `language_label`），抓取时会自动合并；用 `git diff -- projects.json data/project-overrides.json` 检查名称、描述、语言、Star、日期与覆盖字段。
 
 项目数据更新后只需刷新首页预渲染：
 
@@ -79,7 +79,7 @@ python tools/fetch_projects.py
 python tools/build_content.py
 ```
 
-- 项目卡片由 `#projects-grid` 承载；仓库名和元数据用等宽/无衬线字体，通常不需要重建字体。若不确定是否影响衬线文本，运行 `python tools/subset_font.py --dry-run`，有新字符再重建。
+- 项目卡片由 `#projects-grid` 承载；仓库名使用衬线 700（新项目名可能引入新字符，不确定时跑 `python tools/subset_font.py --dry-run`），元数据 / 分类 chip / 描述用衬线以外的字体。
 
 ### 两者都更新
 
@@ -99,7 +99,7 @@ python tools/play_owlman.py --skip-live
 
 查看 `git diff --stat` 确认只改了预期文件；典型结果是更新了 `posts.json` 或 `projects.json`、`index.htm`，文章更新还会改 `feed.xml` 和可能改字体文件。
 
-> 仅更新 JSON 内容通常不需要改 CSS/JS。如果本次同时改了 CSS 或 JS，记得同步更新 `index.htm` 中的 `?v=` 版本号（当前为 `20261222c`）。
+> 仅更新 JSON 内容通常不需要改 CSS/JS。如果本次同时改了 CSS 或 JS，记得同步更新 `index.htm` 中的 `?v=` 版本号（当前为 `20261222d`）。
 
 ## 3. 提交与发布
 

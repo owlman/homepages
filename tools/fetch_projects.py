@@ -12,6 +12,10 @@
 
 可选环境变量 GITHUB_TOKEN：GitHub API 未登录时每个 IP 每小时 60 次请求，配置 token 后
 额度更高。本脚本依赖 requests，写文件前用 projects.schema.json 校验。
+
+展示层手工覆盖放在 data/project-overrides.json（按仓库名索引），支持字段：
+  category（卡片顶部分类 chip）、description_zh（中文描述，优先于 GitHub 描述）、
+  language_label（语言标签，优先于 GitHub 统计的主语言）。
 """
 
 from __future__ import annotations
@@ -34,6 +38,8 @@ TOOLS_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = TOOLS_DIR.parent
 PROJECTS_FILE = PROJECT_DIR / "projects.json"
 PROJECTS_SCHEMA = PROJECT_DIR / "projects.schema.json"
+OVERRIDES_FILE = PROJECT_DIR / "data" / "project-overrides.json"
+OVERRIDE_FIELDS = ("category", "description_zh", "language_label")
 
 DEFAULT_USER = "owlman"
 DEFAULT_EXCLUDE = {"homepages", "owlman"}
@@ -67,12 +73,26 @@ def fetch_repos(user: str, token: str | None) -> list[dict]:
     return data
 
 
+def load_overrides() -> dict[str, dict]:
+    if not OVERRIDES_FILE.exists():
+        return {}
+    try:
+        data = json.loads(OVERRIDES_FILE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"{OVERRIDES_FILE.name} 不是合法 JSON: {exc}") from exc
+    if not isinstance(data, dict):
+        raise RuntimeError(f"{OVERRIDES_FILE.name} 顶层应为按仓库名索引的对象")
+    return data
+
+
 def build_projects(
     repos: list[dict],
     *,
     limit: int,
     exclude: set[str],
+    overrides: dict[str, dict] | None = None,
 ) -> list[dict]:
+    overrides = overrides or {}
     items: list[dict] = []
     for repo in repos:
         name = repo.get("name") or ""
@@ -83,16 +103,20 @@ def build_projects(
         date = (repo.get("pushed_at") or "")[:10]
         if not date:
             continue
-        items.append(
-            {
-                "name": name,
-                "url": repo.get("html_url") or "",
-                "description": (repo.get("description") or "").strip(),
-                "language": repo.get("language") or None,
-                "stars": int(repo.get("stargazers_count") or 0),
-                "date": date,
-            }
-        )
+        item = {
+            "name": name,
+            "url": repo.get("html_url") or "",
+            "description": (repo.get("description") or "").strip(),
+            "language": repo.get("language") or None,
+            "stars": int(repo.get("stargazers_count") or 0),
+            "date": date,
+        }
+        override = overrides.get(name) or {}
+        for key in OVERRIDE_FIELDS:
+            value = override.get(key)
+            if isinstance(value, str) and value.strip():
+                item[key] = value.strip()
+        items.append(item)
     items.sort(key=lambda item: item["date"], reverse=True)
     return items[:limit]
 
@@ -133,7 +157,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[FAIL] {exc}", file=sys.stderr)
         return 1
 
-    projects = build_projects(repos, limit=args.limit, exclude=exclude)
+    try:
+        overrides = load_overrides()
+    except RuntimeError as exc:
+        print(f"[FAIL] {exc}", file=sys.stderr)
+        return 1
+    projects = build_projects(repos, limit=args.limit, exclude=exclude, overrides=overrides)
     if not projects:
         print("[FAIL] 没有符合条件的仓库", file=sys.stderr)
         return 1

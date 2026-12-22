@@ -152,8 +152,14 @@ def render_projects(projects: list[dict]) -> list[str]:
     lines = []
     for p in projects:
         name = escape_html(p["name"])
-        description = escape_html(p.get("description") or "暂无描述")
-        language = p.get("language")
+        description = escape_html(p.get("description_zh") or p.get("description") or "暂无描述")
+        category = p.get("category")
+        category_html = (
+            '<span class="project-card-chip">%s</span>' % escape_html(category)
+            if category
+            else ""
+        )
+        language = p.get("language_label") or p.get("language")
         language_html = (
             '<span class="project-card-lang">%s</span>' % escape_html(language)
             if language
@@ -168,7 +174,7 @@ def render_projects(projects: list[dict]) -> list[str]:
         )
         date = p.get("date") or ""
         date_html = (
-            '<time class="project-card-date" datetime="%s">%s 更新</time>'
+            '<time class="project-card-date" datetime="%s">%s</time>'
             % (escape_html(date), escape_html(date))
             if date
             else ""
@@ -176,6 +182,7 @@ def render_projects(projects: list[dict]) -> list[str]:
         lines.append(
             '<div class="col">'
             '<a class="project-card" target="_blank" rel="noopener noreferrer" href="%s">'
+            '%s'
             '<span class="project-card-head"><svg class="brand-icon" aria-hidden="true">'
             '<use href="#i-github" /></svg><span class="project-card-name">%s</span></span>'
             '<p class="project-card-desc">%s</p>'
@@ -185,6 +192,7 @@ def render_projects(projects: list[dict]) -> list[str]:
             "</div>"
             % (
                 escape_html(p["url"]),
+                category_html,
                 name,
                 description,
                 language_html,

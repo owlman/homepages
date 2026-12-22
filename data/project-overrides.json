@@ -1,0 +1,26 @@
+{
+  "CS_StudyNotes": {
+    "category": "笔记库"
+  },
+  "keyboard-go": {
+    "category": "游戏",
+    "description_zh": "仅用键盘操作的围棋桌面游戏，内置 KataGo AI。"
+  },
+  "Tetris": {
+    "category": "游戏",
+    "description_zh": "2006 年 C#/WinForms 手绘俄罗斯方块；2026 年修复闪烁、补测试与中英界面。"
+  },
+  "pythonShell": {
+    "category": "工具",
+    "language_label": "Python",
+    "description_zh": "日常工作中使用的 Python 自动化脚本集。"
+  },
+  "myebook": {
+    "category": "资源",
+    "language_label": "电子书"
+  },
+  "markdown_guide": {
+    "category": "写作",
+    "language_label": "Markdown"
+  }
+}

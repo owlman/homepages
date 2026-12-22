@@ -47,6 +47,7 @@ MyHome/
 ├── posts.json             # 博客文章列表（来自博客园）
 ├── projects.json          # GitHub 近期项目（fetch_projects.py 生成）
 ├── projects.schema.json
+├── data/project-overrides.json # 项目卡片展示层手工覆盖（按仓库名索引）
 ├── feed.xml               # Atom feed（build_feed.py 生成）
 ├── robots.txt             # 搜索引擎指令
 ├── sitemap.xml            # 站点地图（build_sitemap.py 生成，只含站内首页）
@@ -194,7 +195,10 @@ python tools/fetch_projects.py --exclude myebook  # 追加排除仓库
 ```
 
 - 按 `pushed_at` 倒序；默认排除 `homepages`（本站）与 `owlman`（GitHub 个人资料仓库）
-- 卡片字段：`name`、`url`、`description`、`language`、`stars`、`date`；写入前通过 `projects.schema.json` 校验
+- 基础字段（API 自动生成）：`name`、`url`、`description`、`language`、`stars`、`date`；写入前通过 `projects.schema.json` 校验
+- 展示层可选字段（来自 `data/project-overrides.json`，按仓库名索引）：`category`（卡片分类 chip）、`description_zh`（中文简介，优先于 GitHub 描述）、`language_label`（语言标签，优先于 GitHub 统计的主语言，用于修正 `HTML` / `Makefile` 等失真统计）；`fetch_projects.py` 写盘前合并这些覆盖字段，**不要直接手改 `projects.json`**
+- 项目卡片按「分类 chip + 仓库名（衬线 700）+ 两行简介 + 语言/Star/最近推送日期」渲染；日期仅显示 `YYYY-MM-DD`，不写「更新」；简介预留两行高度，同排卡片元信息对齐；暗色模式元信息使用提亮灰色
+- 注意 `.project-card-desc` 要用 `.project-card .project-card-desc` 提高优先级，否则会被 `.content-card p` 的 18px / 1.75 行高 / `margin-bottom: 1.5rem` 覆盖，导致简介与元信息间出现大空隙且同行错位
 - 未设置 `GITHUB_TOKEN` 时公开 API 限额为每 IP 每小时 60 次；需要更稳定可在环境变量中配置 token
 - 更新后运行 `python tools/build_content.py` 刷新首页卡片；`check.sh` 会校验 schema 和预渲染新鲜度
 
@@ -397,7 +401,7 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 4. **深色模式默认**：主题优先级为「localStorage 手动选择 > 系统 prefers-color-scheme > 深色」。首次访问若系统为浅色则直接浅色；用户手动切换后以手动选择为准（localStorage key：`owlman-theme`）。如需重置，清除 localStorage 即可。
 5. **GitHub Pages 部署**：gh-pages 分支，push 后自动部署。
 6. **CNAME 文件**：保持 apex `owlman.cn`（不要写 `www.`）；GitHub Pages 以 apex 为主域时会自动把 `www.owlman.cn` 301 重定向到 apex，并为 apex + www 签发证书。删除 CNAME 会导致域名失效。
-7. **CSS / JS 缓存与版本参数**：`index.htm` 引用 `css/style.css?v=...` 与 `js/main.js?v=...`，改样式或脚本后同步更新版本号（当前 `20261222c`），避免出现新 HTML 配旧 CSS 的错配；浏览器缓存异常时硬刷新（Ctrl+F5）或给页面加查询参数强制重载。
+7. **CSS / JS 缓存与版本参数**：`index.htm` 引用 `css/style.css?v=...` 与 `js/main.js?v=...`，改样式或脚本后同步更新版本号（当前 `20261222d`），避免出现新 HTML 配旧 CSS 的错配；浏览器缓存异常时硬刷新（Ctrl+F5）或给页面加查询参数强制重载。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
 9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`），数据源是 `data/social-links.json`，改完跑 `python tools/build_content.py`；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。两处顺序目前不同：Hero 按使用频率（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS），侧栏按内容价值（推特 → 豆瓣 → 博客园 → GitHub）。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
 10. **`tools/check.sh` 跳过项**：未安装 `jsonschema` 时，schema 校验会显示 `[SKIP]`；未安装 `tools/bs-build/node_modules` 时，Bootstrap 产物哈希校验也会显示 `[SKIP]`（CI 会完整安装）。新工作区先 `pip install -r requirements-dev.txt`、必要时 `cd tools/bs-build && npm ci` 再跑 `check.sh` 才能完整生效。
@@ -494,6 +498,7 @@ foreach ($id in $ids) {
 | 2026-12-22 | 从侧栏「常逛的社区」移除博客园（个人博客园入口仍保留在「网际存在」） |
 | 2026-12-22 | 新增「近期项目」区块：接入 GitHub 公开仓库 API，生成 `projects.json`（默认最近 6 个项目，排除本站与 profile 仓库），预渲染项目卡片并加入导航/页脚 |
 | 2026-12-22 | 新增项目级技能 `update-recent-content`（`.dsh/skills/update-recent-content/SKILL.md`），沉淀近期文章与近期项目的抓取、刷新、校验、提交发布流程 |
+| 2026-12-22 | 近期项目卡片打磨：新增 `data/project-overrides.json` 展示层覆盖（分类 chip / 中文简介 / 语言标签）；日期去掉「更新」、简介预留两行并修复 `.content-card p` 优先级覆盖导致的错位、暗色 meta 提亮；项目名改为衬线字体；版本号 `20261222d` |
 
 ## 评估工具
 

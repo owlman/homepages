@@ -436,9 +436,15 @@
 				grid.innerHTML = projects
 					.map(function (p) {
 						var stars = Number(p.stars) || 0;
-						var language = p.language
+						var category = p.category
+							? '<span class="project-card-chip">' +
+							  escapeHtml(p.category) +
+							  "</span>"
+							: "";
+						var languageText = p.language_label || p.language;
+						var language = languageText
 							? '<span class="project-card-lang">' +
-							  escapeHtml(p.language) +
+							  escapeHtml(languageText) +
 							  "</span>"
 							: "";
 						var starsHtml = stars
@@ -454,20 +460,21 @@
 							  escapeHtml(date) +
 							  '">' +
 							  escapeHtml(date) +
-							  " 更新</time>"
+							  "</time>"
 							: "";
 						return (
 							'<div class="col">' +
 							'<a class="project-card" target="_blank" rel="noopener noreferrer" href="' +
 							escapeHtml(p.url) +
 							'">' +
+							category +
 							'<span class="project-card-head"><svg class="brand-icon" aria-hidden="true">' +
 							'<use href="#i-github" /></svg>' +
 							'<span class="project-card-name">' +
 							escapeHtml(p.name) +
 							"</span></span>" +
 							'<p class="project-card-desc">' +
-							escapeHtml(p.description || "暂无描述") +
+							escapeHtml(p.description_zh || p.description || "暂无描述") +
 							"</p>" +
 							'<div class="project-card-meta">' +
 							language +

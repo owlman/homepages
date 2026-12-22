@@ -11,7 +11,10 @@
       "description": { "type": "string" },
       "language": { "type": ["string", "null"] },
       "stars": { "type": "integer", "minimum": 0 },
-      "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+      "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+      "category": { "type": "string", "minLength": 1 },
+      "description_zh": { "type": "string", "minLength": 1 },
+      "language_label": { "type": "string", "minLength": 1 }
     },
     "additionalProperties": false
   }

@@ -5,7 +5,8 @@
     "description": "基于 Obsidian 系统构建的计算机专业学习/研究笔记",
     "language": "Python",
     "stars": 379,
-    "date": "2026-12-20"
+    "date": "2026-12-20",
+    "category": "笔记库"
   },
   {
     "name": "keyboard-go",
@@ -13,7 +14,9 @@
     "description": "Keyboard-only Go desktop game with KataGo AI",
     "language": "Python",
     "stars": 0,
-    "date": "2026-12-19"
+    "date": "2026-12-19",
+    "category": "游戏",
+    "description_zh": "仅用键盘操作的围棋桌面游戏，内置 KataGo AI。"
   },
   {
     "name": "Tetris",
@@ -21,7 +24,9 @@
     "description": "A 2006 C#/WinForms Tetris: every pixel is drawn with GDI at run time, no bitmap assets. 2026 additions: flicker fix, 90 unit tests + pixel-regression probes, zh/en UI. MIT.",
     "language": "C#",
     "stars": 0,
-    "date": "2026-12-10"
+    "date": "2026-12-10",
+    "category": "游戏",
+    "description_zh": "2006 年 C#/WinForms 手绘俄罗斯方块；2026 年修复闪烁、补测试与中英界面。"
   },
   {
     "name": "pythonShell",
@@ -29,7 +34,10 @@
     "description": "This project is implemented in Python and consists of automation scripts I use in my daily work.",
     "language": "HTML",
     "stars": 1,
-    "date": "2026-12-09"
+    "date": "2026-12-09",
+    "category": "工具",
+    "description_zh": "日常工作中使用的 Python 自动化脚本集。",
+    "language_label": "Python"
   },
   {
     "name": "myebook",
@@ -37,7 +45,9 @@
     "description": "用于备份一些日常收集的电子书，顺带分享资源。",
     "language": null,
     "stars": 83,
-    "date": "2026-11-10"
+    "date": "2026-11-10",
+    "category": "资源",
+    "language_label": "电子书"
   },
   {
     "name": "markdown_guide",
@@ -45,6 +55,8 @@
     "description": "这是一本简单介绍使用markdown写作的小书。",
     "language": "Makefile",
     "stars": 89,
-    "date": "2026-11-10"
+    "date": "2026-11-10",
+    "category": "写作",
+    "language_label": "Markdown"
   }
 ]

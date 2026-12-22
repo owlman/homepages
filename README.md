@@ -22,7 +22,7 @@
 - **深色模式为默认**：首次访问即深色，可切换主题并写入本地存储；深色下 Hero 与内容区以分隔线分层，不用纯色块拼接
 - **响应式布局**：桌面端主-侧栏，移动端单列；近期文章在手机上只列 5 篇，其余点「展开其余 N 篇」（按钮带 `aria-expanded` 状态）
 - **文章卡整卡可点**：卡片本身是链接，hover 时抬升，右侧「阅读全文 →」只是视觉提示；标题里的「系列名：主题」会把系列名拆成独立的 chip 标签
-- **近期项目**：`tools/fetch_projects.py` 从 GitHub 公开仓库 API 生成 `projects.json`，按最近推送时间展示项目卡片（语言、Star、更新时间）
+- **近期项目**：`tools/fetch_projects.py` 从 GitHub 公开仓库 API 生成 `projects.json`，按最近推送时间展示项目卡片（分类 chip、简介、语言标签、Star、最近推送日期）；展示层的手工修正写进 `data/project-overrides.json`（按仓库名覆盖 `category` / `description_zh` / `language_label`），不直接改 `projects.json`
 - **外链有出站提示**：侧栏「网际存在 / 常逛的社区」的每条外链带 ↗ 图标，统一 `target="_blank"` + `rel="noopener noreferrer"`
 - **完整 SEO**：OG / Twitter Card / JSON-LD（1 Person + 15 Books + BlogPosting）；首屏「最近更新」、作品、文章、近期项目与社交图标由 `tools/build_content.py` 预渲染进 HTML，不执行 JS 的抓取器也能读到
 - **页面运行零构建**：纯静态 HTML + CSS + 原生 JavaScript，没有 webpack / vite 流水线；数据变更后用 Python 脚本刷新预渲染内容（仅维护 Bootstrap 裁剪时需要 node，见下）
@@ -67,6 +67,7 @@ homepages/
 ├── js/
 │   └── main.js            # 主题切换 / 数据加载 / 滚动动画 / Tab 路由
 ├── data/
+│   ├── project-overrides.json # 项目卡片展示层手工覆盖（按仓库名索引，可选）
 │   ├── social-links.json  # 社交图标数据（驱动 Hero 图标条）
 │   └── social-links.schema.json
 ├── img/
@@ -170,7 +171,7 @@ bash tools/install-hook.sh
 | 脚本 | 作用 |
 | --- | --- |
 | `tools/fetch_posts.py` | 从博客园 `cnblogs.com/owlman/` 抓首页 10 篇，写 `posts.json` |
-| `tools/fetch_projects.py` | 从 GitHub 公开仓库 API 抓取近期项目，写 `projects.json`（`--limit` / `--exclude` / `--dry-run`） |
+| `tools/fetch_projects.py` | 从 GitHub 公开仓库 API 抓取近期项目，合并 `data/project-overrides.json` 的展示层覆盖后写 `projects.json`（`--limit` / `--exclude` / `--dry-run`） |
 | `tools/build_content.py` | 把 books/posts/projects/social JSON 预渲染进 `index.htm`（`--check` 校验新鲜度） |
 | `tools/play_owlman.py` | 综合校验：JSON Schema / 文件存在性 / sitemap 合规性 / 线上 Playwright 抓取 |
 | `tools/build_feed.py` | 从 `posts.json` 生成 `feed.xml`（Atom），`--check` 校验新鲜度 |
@@ -242,7 +243,7 @@ git push origin gh-pages
 
 - **Bootstrap 是裁剪产物，加类前得先改构建源**：`vendor/bootstrap/` 由 `tools/bs-build/` 生成，新增 Bootstrap 工具类要补进 `bs.scss` 的 `$bs-keep-utilities` 再 `npm run build`；漏补会被 `check_bootstrap.py` 拦下（裁剪后也没有 `.btn` 基类，按钮统一用 `btn-accent` 系列）
 - **预渲染内容需刷新**：修改 `books.json` / `posts.json` / `projects.json` / `data/social-links.json` 后要跑 `tools/build_content.py`，`check.sh` 会校验其新鲜度
-- **GitHub 项目需手动同步**：`fetch_projects.py` 走 GitHub 公开 API，未设置 `GITHUB_TOKEN` 时每个 IP 每小时 60 次请求；它按 `pushed_at` 取最近 6 个非 fork、非归档仓库，默认排除 `homepages` 与 `owlman` 资料仓库
+- **GitHub 项目需手动同步**：`fetch_projects.py` 走 GitHub 公开 API，未设置 `GITHUB_TOKEN` 时每个 IP 每小时 60 次请求；它按 `pushed_at` 取最近 6 个非 fork、非归档仓库，默认排除 `homepages` 与 `owlman` 资料仓库。分类、中文简介、语言标签等展示层修正统一写进 `data/project-overrides.json`，不要手改 `projects.json`
 - **字体会随内容漂移**：新增文章或修改 HTML 引入新的衬线文本字符时，需重跑 `tools/subset_font.py`（需要 Playwright + fonttools/brotli；脚本只统计实际用衬线字体的文本节点，并按 400 / 700 字重分别子集化）
 - **feed.xml / sitemap.xml 需手动重建**：抓取文章后跑 `build_feed.py`；`sitemap.xml` 只收录站内首页，书籍/文章的外链按 sitemap 协议不再写入
 - **文章摘要需额外请求**：`fetch_posts.py --summary` 会逐篇访问博客页面，10 篇约 10-15 秒

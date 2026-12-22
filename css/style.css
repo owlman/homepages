@@ -79,6 +79,10 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
+[data-bs-theme="dark"] .project-card-meta {
+    color: #a8adb4;
+}
+
 body {
     background-color: var(--tw-bg);
     color: var(--tw-text);
@@ -948,6 +952,18 @@ html {
     color: var(--tw-text);
 }
 
+.project-card-chip {
+    align-self: flex-start;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    color: var(--tw-accent);
+    border: 1px solid var(--tw-border);
+    border-radius: 3px;
+    padding: 1px 7px;
+    margin-bottom: 0.5rem;
+}
+
 .project-card-head {
     display: flex;
     align-items: center;
@@ -971,11 +987,13 @@ html {
     word-break: break-word;
 }
 
-.project-card-desc {
+.project-card .project-card-desc {
     margin: 0;
+    max-width: none;
     font-size: 0.9rem;
     color: var(--tw-muted);
     line-height: 1.65;
+    min-height: calc(1.65em * 2);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
