@@ -89,6 +89,7 @@
 
 		loadBooks();
 		loadPosts();
+		loadProjects();
 		renderSocial();
 		initReveal();
 		initBackToTop();
@@ -416,6 +417,79 @@
 			})
 			.catch(function (err) {
 				console.error("加载 social-links.json 失败:", err);
+			});
+	}
+
+	function loadProjects() {
+		var grid = document.getElementById("projects-grid");
+		if (!grid) {
+			return;
+		}
+		fetch("projects.json")
+			.then(function (r) {
+				if (!r.ok) {
+					throw new Error("HTTP " + r.status);
+				}
+				return r.json();
+			})
+			.then(function (projects) {
+				grid.innerHTML = projects
+					.map(function (p) {
+						var stars = Number(p.stars) || 0;
+						var language = p.language
+							? '<span class="project-card-lang">' +
+							  escapeHtml(p.language) +
+							  "</span>"
+							: "";
+						var starsHtml = stars
+							? '<span class="project-card-stars" aria-label="' +
+							  stars +
+							  ' 个 Star">★ ' +
+							  stars +
+							  "</span>"
+							: "";
+						var date = p.date || "";
+						var dateHtml = date
+							? '<time class="project-card-date" datetime="' +
+							  escapeHtml(date) +
+							  '">' +
+							  escapeHtml(date) +
+							  " 更新</time>"
+							: "";
+						return (
+							'<div class="col">' +
+							'<a class="project-card" target="_blank" rel="noopener noreferrer" href="' +
+							escapeHtml(p.url) +
+							'">' +
+							'<span class="project-card-head"><svg class="brand-icon" aria-hidden="true">' +
+							'<use href="#i-github" /></svg>' +
+							'<span class="project-card-name">' +
+							escapeHtml(p.name) +
+							"</span></span>" +
+							'<p class="project-card-desc">' +
+							escapeHtml(p.description || "暂无描述") +
+							"</p>" +
+							'<div class="project-card-meta">' +
+							language +
+							starsHtml +
+							dateHtml +
+							"</div>" +
+							'<span class="project-card-more">查看仓库 →</span>' +
+							"</a></div>"
+						);
+					})
+					.join("");
+			})
+			.catch(function (err) {
+				console.error("加载 projects.json 失败:", err);
+				if (grid.querySelector(".project-card")) {
+					return;
+				}
+				grid.innerHTML =
+					'<div class="col"><p class="text-center mb-0">' +
+					"项目列表加载失败。你也可以直接访问 " +
+					'<a href="https://github.com/owlman" target="_blank" rel="noopener noreferrer">GitHub</a>。' +
+					"</p></div>";
 			});
 	}
 

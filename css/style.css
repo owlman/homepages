@@ -74,7 +74,8 @@
     --tw-heading: #e6ddd0;
 }
 
-[data-bs-theme="dark"] .post-card {
+[data-bs-theme="dark"] .post-card,
+[data-bs-theme="dark"] .project-card {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
@@ -926,6 +927,101 @@ html {
     overflow: hidden;
 }
 
+/* ---------- 近期项目 ---------- */
+.project-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.2rem 1.3rem;
+    background: var(--tw-surface);
+    border: 1px solid var(--tw-border);
+    border-left: 3px solid var(--tw-accent);
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--tw-text);
+    transition: transform 0.2s, box-shadow 0.2s, border-left-color 0.2s;
+}
+
+.project-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    color: var(--tw-text);
+}
+
+.project-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.project-card-head .brand-icon {
+    width: 16px;
+    height: 16px;
+    fill: var(--tw-accent);
+    flex-shrink: 0;
+}
+
+.project-card-name {
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.project-card-desc {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--tw-muted);
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.project-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.75rem;
+    margin-top: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--tw-muted);
+}
+
+.project-card-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.project-card-lang::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tw-accent-light);
+}
+
+.project-card-stars {
+    color: var(--tw-accent);
+}
+
+.project-card-date {
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.project-card-more {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--tw-accent);
+}
+
 /* ---------- 联系区 ---------- */
 .contact-card {
     text-align: center;
@@ -1334,6 +1430,7 @@ input:focus-visible {
     .content-card,
     .sidebar-card,
     .post-card,
+    .project-card,
     .book-thumb {
         background: #fff !important;
         color: #000 !important;
@@ -1343,6 +1440,8 @@ input:focus-visible {
 
     .content-card p,
     .post-card-summary,
+    .project-card-desc,
+    .project-card-meta,
     .book-thumb-title,
     .timeline li {
         color: #000 !important;

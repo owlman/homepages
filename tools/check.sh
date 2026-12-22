@@ -74,6 +74,7 @@ PY
   }
   check_schema books.json books.schema.json
   check_schema posts.json posts.schema.json
+  check_schema projects.json projects.schema.json
   check_schema data/social-links.json data/social-links.schema.json
 else
   skip "jsonschema 未安装（pip install -r requirements-dev.txt），跳过全部 schema 校验"

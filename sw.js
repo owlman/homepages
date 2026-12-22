@@ -13,6 +13,7 @@ var PRECACHE = [
 	"./data/social-links.json",
 	"./books.json",
 	"./posts.json",
+	"./projects.json",
 	"./feed.xml",
 	"./site.webmanifest",
 	"./img/me-128.webp",

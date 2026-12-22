@@ -1,4 +1,4 @@
-"""把 books.json / posts.json / data/social-links.json 预渲染进 index.htm。
+"""把 posts.json / projects.json / books.json / data/social-links.json 预渲染进 index.htm。
 
 页面运行时仍由 js/main.js 读取 JSON 刷新，但首屏 HTML 已包含完整内容：
   - 不执行 JS 的爬虫 / 无 JS 环境也能看到作品、文章与社交入口；
@@ -10,7 +10,7 @@
   python tools/build_content.py --check    # 只检查 index.htm 是否为最新，不写文件
 
 渲染规则与 js/main.js 保持一致：书籍按 type 分 Tab、文章标题按「系列名：主题」
-拆 chip、社交图标读取 data/social-links.json 的顺序。
+拆 chip、项目卡片读取 projects.json、社交图标读取 data/social-links.json 的顺序。
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ PROJECT_DIR = TOOLS_DIR.parent
 INDEX_FILE = PROJECT_DIR / "index.htm"
 BOOKS_FILE = PROJECT_DIR / "books.json"
 POSTS_FILE = PROJECT_DIR / "posts.json"
+PROJECTS_FILE = PROJECT_DIR / "projects.json"
 SOCIAL_FILE = PROJECT_DIR / "data" / "social-links.json"
 
 
@@ -147,6 +148,53 @@ def render_social(links: list[dict]) -> list[str]:
     return lines
 
 
+def render_projects(projects: list[dict]) -> list[str]:
+    lines = []
+    for p in projects:
+        name = escape_html(p["name"])
+        description = escape_html(p.get("description") or "暂无描述")
+        language = p.get("language")
+        language_html = (
+            '<span class="project-card-lang">%s</span>' % escape_html(language)
+            if language
+            else ""
+        )
+        stars = int(p.get("stars") or 0)
+        stars_html = (
+            '<span class="project-card-stars" aria-label="%d 个 Star">★ %d</span>'
+            % (stars, stars)
+            if stars
+            else ""
+        )
+        date = p.get("date") or ""
+        date_html = (
+            '<time class="project-card-date" datetime="%s">%s 更新</time>'
+            % (escape_html(date), escape_html(date))
+            if date
+            else ""
+        )
+        lines.append(
+            '<div class="col">'
+            '<a class="project-card" target="_blank" rel="noopener noreferrer" href="%s">'
+            '<span class="project-card-head"><svg class="brand-icon" aria-hidden="true">'
+            '<use href="#i-github" /></svg><span class="project-card-name">%s</span></span>'
+            '<p class="project-card-desc">%s</p>'
+            '<div class="project-card-meta">%s%s%s</div>'
+            '<span class="project-card-more">查看仓库 →</span>'
+            "</a>"
+            "</div>"
+            % (
+                escape_html(p["url"]),
+                name,
+                description,
+                language_html,
+                stars_html,
+                date_html,
+            )
+        )
+    return lines
+
+
 def render_hero_latest(posts: list[dict]) -> list[str]:
     """首屏「最近更新」：取 posts.json 第一条（最新文章）。"""
     if not posts:
@@ -211,12 +259,19 @@ def update_count(html: str, elem_id: str, count: int) -> str:
     return pattern.sub(lambda m: m.group(1) + str(count) + m.group(2), html)
 
 
-def build_html(html: str, books: list[dict], posts: list[dict], links: list[dict]) -> str:
+def build_html(
+    html: str,
+    books: list[dict],
+    posts: list[dict],
+    projects: list[dict],
+    links: list[dict],
+) -> str:
     original = [b for b in books if b.get("type") == "original"]
     translation = [b for b in books if b.get("type") == "translation"]
     html = replace_element_inner(html, "tab-original-grid", render_books(original))
     html = replace_element_inner(html, "tab-translation-grid", render_books(translation))
     html = replace_element_inner(html, "posts-grid", render_posts(posts))
+    html = replace_element_inner(html, "projects-grid", render_projects(projects))
     html = replace_element_inner(html, "hero-social", render_social(links))
     html = replace_element_inner(html, "hero-latest", render_hero_latest(posts))
     html = update_count(html, "count-original", len(original))
@@ -237,8 +292,9 @@ def main(argv: list[str] | None = None) -> int:
         html = INDEX_FILE.read_text(encoding="utf-8")
         books = json.loads(BOOKS_FILE.read_text(encoding="utf-8"))
         posts = json.loads(POSTS_FILE.read_text(encoding="utf-8"))
+        projects = json.loads(PROJECTS_FILE.read_text(encoding="utf-8"))
         links = json.loads(SOCIAL_FILE.read_text(encoding="utf-8"))
-        new_html = build_html(html, books, posts, links)
+        new_html = build_html(html, books, posts, projects, links)
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
         print(f"[FAIL] {exc}", file=sys.stderr)
         return 1
@@ -255,7 +311,8 @@ def main(argv: list[str] | None = None) -> int:
 
     INDEX_FILE.write_text(new_html, encoding="utf-8", newline="\n")
     print(
-        f"写入 {INDEX_FILE}：书籍 {len(books)}、文章 {len(posts)}、社交图标 {len(links)}"
+        f"写入 {INDEX_FILE}：书籍 {len(books)}、文章 {len(posts)}、"
+        f"项目 {len(projects)}、社交图标 {len(links)}"
     )
     return 0
 

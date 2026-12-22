@@ -1,7 +1,7 @@
 """owlman.cn 专用评估工具
 
 四步校验：
-  1. JSON Schema 校验 —— books.json / posts.json / social-links.json
+  1. JSON Schema 校验 —— books.json / posts.json / projects.json / social-links.json
   2. 文件存在性校验 —— 封面图片是否全部就位
   3. sitemap 合规性 —— 所有 <loc> 属于本站、包含首页（不再收录外站链接）
   4. Playwright 线上渲染 —— 抓取 owlman.cn 并输出 Markdown 摘要 + 全页截图
@@ -46,11 +46,13 @@ DEFAULT_OUT = PROJECT_DIR / "out"
 SCHEMAS = {
     "books": PROJECT_DIR / "books.schema.json",
     "posts": PROJECT_DIR / "posts.schema.json",
+    "projects": PROJECT_DIR / "projects.schema.json",
     "social-links": PROJECT_DIR / "data" / "social-links.schema.json",
 }
 DATA_FILES = {
     "books": PROJECT_DIR / "books.json",
     "posts": PROJECT_DIR / "posts.json",
+    "projects": PROJECT_DIR / "projects.json",
     "social-links": PROJECT_DIR / "data" / "social-links.json",
 }
 
@@ -63,7 +65,7 @@ URL_DEFAULT = "https://owlman.cn"
 def validate_schemas() -> dict[str, list[str]]:
     """对每份数据文件跑 schema；返回 {data_name: [error_msg, ...]}"""
     failures: dict[str, list[str]] = {}
-    for name in ("books", "posts", "social-links"):
+    for name in ("books", "posts", "projects", "social-links"):
         data_path = DATA_FILES[name]
         schema_path = SCHEMAS[name]
         if not data_path.exists():
@@ -251,7 +253,7 @@ def print_report(
 
     # Schema
     lines.append("\n[1] JSON Schema 校验")
-    for name in ("books", "posts", "social-links"):
+    for name in ("books", "posts", "projects", "social-links"):
         errs = schema_failures.get(name, [])
         status = "PASS" if not errs else f"FAIL ({len(errs)} 项)"
         lines.append(f"    {name}: {status}")

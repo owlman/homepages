@@ -1,0 +1,50 @@
+[
+  {
+    "name": "CS_StudyNotes",
+    "url": "https://github.com/owlman/CS_StudyNotes",
+    "description": "基于 Obsidian 系统构建的计算机专业学习/研究笔记",
+    "language": "Python",
+    "stars": 379,
+    "date": "2026-12-20"
+  },
+  {
+    "name": "keyboard-go",
+    "url": "https://github.com/owlman/keyboard-go",
+    "description": "Keyboard-only Go desktop game with KataGo AI",
+    "language": "Python",
+    "stars": 0,
+    "date": "2026-12-19"
+  },
+  {
+    "name": "Tetris",
+    "url": "https://github.com/owlman/Tetris",
+    "description": "A 2006 C#/WinForms Tetris: every pixel is drawn with GDI at run time, no bitmap assets. 2026 additions: flicker fix, 90 unit tests + pixel-regression probes, zh/en UI. MIT.",
+    "language": "C#",
+    "stars": 0,
+    "date": "2026-12-10"
+  },
+  {
+    "name": "pythonShell",
+    "url": "https://github.com/owlman/pythonShell",
+    "description": "This project is implemented in Python and consists of automation scripts I use in my daily work.",
+    "language": "HTML",
+    "stars": 1,
+    "date": "2026-12-09"
+  },
+  {
+    "name": "myebook",
+    "url": "https://github.com/owlman/myebook",
+    "description": "用于备份一些日常收集的电子书，顺带分享资源。",
+    "language": null,
+    "stars": 83,
+    "date": "2026-11-10"
+  },
+  {
+    "name": "markdown_guide",
+    "url": "https://github.com/owlman/markdown_guide",
+    "description": "这是一本简单介绍使用markdown写作的小书。",
+    "language": "Makefile",
+    "stars": 89,
+    "date": "2026-11-10"
+  }
+]

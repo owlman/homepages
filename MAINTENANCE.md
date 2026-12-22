@@ -45,6 +45,8 @@ MyHome/
 ├── index.htm              # 主页（head + SVG sprite + 主体 + 预渲染内容）
 ├── books.json             # 作品数据（15 本著作）
 ├── posts.json             # 博客文章列表（来自博客园）
+├── projects.json          # GitHub 近期项目（fetch_projects.py 生成）
+├── projects.schema.json
 ├── feed.xml               # Atom feed（build_feed.py 生成）
 ├── robots.txt             # 搜索引擎指令
 ├── sitemap.xml            # 站点地图（build_sitemap.py 生成，只含站内首页）
@@ -82,6 +84,7 @@ MyHome/
 │   └── social-links.schema.json
 └── tools/
     ├── fetch_posts.py      # 从博客园抓取文章列表
+    ├── fetch_projects.py   # 从 GitHub 抓取近期项目（--limit / --exclude / --dry-run）
     ├── build_content.py    # 把 JSON 数据预渲染进 index.htm（--check）
     ├── play_owlman.py      # 核心评估工具（schema / 封面 / sitemap / 线上渲染）
     ├── build_sitemap.py    # 生成 sitemap.xml（只含站内 URL，--check）
@@ -177,6 +180,22 @@ python tools/build_sitemap.py   # sitemap.xml（只有站内首页）
 ```
 
 `date` 必填，文章卡片会显示；`summary` 可选（有则卡片显示两行摘要，CSS 用 `-webkit-line-clamp: 2` 截断）。
+
+### 同步 GitHub 近期项目
+
+首页「近期项目」由 `projects.json` 驱动，使用 GitHub 公开仓库 API 生成（不是 Atom Activity 流）：
+
+```bash
+python tools/fetch_projects.py                 # 默认取最近 6 个非 fork、非归档仓库
+python tools/fetch_projects.py --dry-run       # 先看将要写入的 JSON
+python tools/fetch_projects.py --limit 8       # 调整展示数量
+python tools/fetch_projects.py --exclude myebook  # 追加排除仓库
+```
+
+- 按 `pushed_at` 倒序；默认排除 `homepages`（本站）与 `owlman`（GitHub 个人资料仓库）
+- 卡片字段：`name`、`url`、`description`、`language`、`stars`、`date`；写入前通过 `projects.schema.json` 校验
+- 未设置 `GITHUB_TOKEN` 时公开 API 限额为每 IP 每小时 60 次；需要更稳定可在环境变量中配置 token
+- 更新后运行 `python tools/build_content.py` 刷新首页卡片；`check.sh` 会校验 schema 和预渲染新鲜度
 
 ### 修改个人简介 / 荣誉 / 技能
 
@@ -301,12 +320,12 @@ npm run build        # sass 编译 bs.scss + esbuild 打包 collapse
 - `<body>` 开头：阅读进度条 `<div id="readingProgress">`
 - SVG sprite：所有图标内联（`<symbol id="i-xxx">`），通过 `<use href="#i-xxx">` 引用
 - 主体结构：
-  - `<header>`：sticky 导航（锚点：#about / #works / #posts / #contact）+ 主题切换 + 移动汉堡菜单
+  - `<header>`：sticky 导航（锚点：#about / #works / #posts / #projects / #contact）+ 主题切换 + 移动汉堡菜单
   - `<section class="hero" id="top">`：Hero 首屏
-  - `<main>`：#about（简介+侧栏） / #works（作品） / #posts（文章） / #contact（联系）
+  - `<main>`：#about（简介+侧栏） / #works（作品） / #posts（文章） / #projects（近期项目） / #contact（联系）
   - `<button id="backToTop">`：回到顶部
   - `<footer>`：快速锚点 + 版权
-- 预渲染内容：#hero-latest、#hero-social、#tab-original-grid、#tab-translation-grid、#posts-grid 的初始 HTML 由 `tools/build_content.py` 生成，不要手改（`check.sh` 会校验）
+- 预渲染内容：#hero-latest、#hero-social、#tab-original-grid、#tab-translation-grid、#posts-grid、#projects-grid 的初始 HTML 由 `tools/build_content.py` 生成，不要手改（`check.sh` 会校验）
 - `<script>`：bootstrap.collapse.min.js（按需构建）→ main.js
 
 ### `css/style.css`
@@ -322,7 +341,7 @@ IIFE 形式，关键函数：
 - `getPreferredTheme()`：返回 localStorage 中的手动选择，否则跟随系统 `prefers-color-scheme`，兜底深色
 - `systemTheme()`：读取系统深浅色偏好
 - `applyTheme()`：切换 `data-bs-theme`，同步主题按钮 `aria-label` 与 `theme-color`
-- `loadBooks()` / `loadPosts()`：fetch JSON + 渲染；失败时保留预渲染内容
+- `loadBooks()` / `loadPosts()` / `loadProjects()`：fetch JSON + 渲染；失败时保留预渲染内容
 - `renderHeroLatest(posts)`：用最新一篇文章更新首屏「最近更新」入口（系列名去掉，只显示主题与日期）
 - `renderSocial()`：读取社交 JSON 渲染 Hero 图标条，并写入 `aria-label` 与 `title`
 - `updateJsonLd(books)`：从 `books.json` 动态覆盖 JSON-LD Book 实体（消除 HTML 硬编码双源）
@@ -335,10 +354,11 @@ IIFE 形式，关键函数：
 
 Service Worker：只处理同源 GET，网络优先；在线请求成功时写入缓存，离线回退缓存，导航请求兜底 `./index.htm`；带 `?v=` 的 CSS/JS 离线时会回退匹配预缓存的无查询路径；`PRECACHE` 预缓存页面核心资源与 15 张封面。`tools/check.sh` 会校验 `PRECACHE` 中文件都存在且所有 `img/books/*.webp` 都已列入（新增封面后记得同步）。缓存名为 `owlman-static-v1`，修改预缓存清单或离线策略时同步 bump 版本。
 
-### `books.json` / `posts.json`
+### `books.json` / `posts.json` / `projects.json`
 
 - books 按 type 过滤（original/translation）
 - posts 直接渲染
+- projects 由 `tools/fetch_projects.py` 从 GitHub 仓库 API 生成，按最近推送日期展示 6 张项目卡
 - 加载失败时控制台会报错，页面保留 `build_content.py` 生成的预渲染内容
 
 ## 社交图标顺序约定
@@ -376,7 +396,7 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 4. **深色模式默认**：主题优先级为「localStorage 手动选择 > 系统 prefers-color-scheme > 深色」。首次访问若系统为浅色则直接浅色；用户手动切换后以手动选择为准（localStorage key：`owlman-theme`）。如需重置，清除 localStorage 即可。
 5. **GitHub Pages 部署**：gh-pages 分支，push 后自动部署。
 6. **CNAME 文件**：保持 apex `owlman.cn`（不要写 `www.`）；GitHub Pages 以 apex 为主域时会自动把 `www.owlman.cn` 301 重定向到 apex，并为 apex + www 签发证书。删除 CNAME 会导致域名失效。
-7. **CSS / JS 缓存与版本参数**：`index.htm` 引用 `css/style.css?v=...` 与 `js/main.js?v=...`，改样式或脚本后同步更新版本号（当前 `20261222`），避免出现新 HTML 配旧 CSS 的错配；浏览器缓存异常时硬刷新（Ctrl+F5）或给页面加查询参数强制重载。
+7. **CSS / JS 缓存与版本参数**：`index.htm` 引用 `css/style.css?v=...` 与 `js/main.js?v=...`，改样式或脚本后同步更新版本号（当前 `20261222b`），避免出现新 HTML 配旧 CSS 的错配；浏览器缓存异常时硬刷新（Ctrl+F5）或给页面加查询参数强制重载。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
 9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`），数据源是 `data/social-links.json`，改完跑 `python tools/build_content.py`；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。两处顺序目前不同：Hero 按使用频率（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS），侧栏按内容价值（推特 → 豆瓣 → 博客园 → GitHub）。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
 10. **`tools/check.sh` 跳过项**：未安装 `jsonschema` 时，schema 校验会显示 `[SKIP]`；未安装 `tools/bs-build/node_modules` 时，Bootstrap 产物哈希校验也会显示 `[SKIP]`（CI 会完整安装）。新工作区先 `pip install -r requirements-dev.txt`、必要时 `cd tools/bs-build && npm ci` 再跑 `check.sh` 才能完整生效。
@@ -471,6 +491,7 @@ foreach ($id in $ids) {
 | 2026-12-22 | 「最近更新」改为衬线标题 + 无衬线小标签 + 箭头，链接显式处理 `:link/:visited` 为白色；CSS/JS 引用加 `?v=20261222` 版本参数，SW 离线匹配忽略查询串 |
 | 2026-12-22 | 去掉侧栏「常逛的社区」下方的说明文字与对应 `.sidebar-note` 样式 |
 | 2026-12-22 | 从侧栏「常逛的社区」移除博客园（个人博客园入口仍保留在「网际存在」） |
+| 2026-12-22 | 新增「近期项目」区块：接入 GitHub 公开仓库 API，生成 `projects.json`（默认最近 6 个项目，排除本站与 profile 仓库），预渲染项目卡片并加入导航/页脚 |
 
 ## 评估工具
 
@@ -524,7 +545,8 @@ python tools/subset_font.py --dry-run    # 只看字符统计
 - **Noto Serif SC 已本地化**：`tools/subset_font.py` 按实际渲染的衬线文本分字重从 Google Fonts 下载子集，转 woff2 存放于 `vendor/fonts/`（400 约 10 字、700 约 119 字，合计约 24 KB）。`style.css` 顶部 `@font-face` 引用本地路径，`index.htm` 不引入 Google Fonts CDN
 - **字体会随内容增加而漂移**：若新增文章或修改 HTML 引入了新的衬线文本字符，需先跑 `build_content.py` 再跑 `python tools/subset_font.py` 更新字体（依赖 Playwright + fonttools/brotli；正文黑体文字与 README / MAINTENANCE 等文档字符不会进入子集）
 - **Service Worker 离线缓存**：在线时网络优先，离线时使用上次成功缓存的资源；首次访问需等待 SW 安装完成。修改 `PRECACHE` 或离线策略时要同步 bump `CACHE_NAME`
-- **首页预渲染内容需刷新**：修改 `books.json` / `posts.json` / `data/social-links.json` 后要跑 `tools/build_content.py`，否则 `tools/check.sh` 会失败
+- **首页预渲染内容需刷新**：修改 `books.json` / `posts.json` / `projects.json` / `data/social-links.json` 后要跑 `tools/build_content.py`，否则 `tools/check.sh` 会失败
+- **GitHub 项目需手动同步**：`tools/fetch_projects.py` 使用 GitHub 公开 API，未设置 `GITHUB_TOKEN` 时每 IP 每小时 60 次请求；数据更新后需要重跑脚本并刷新预渲染内容
 - **Bootstrap 是裁剪产物**：`vendor/bootstrap/` 由 `tools/bs-build/` 按需构建，新增类/组件须先改构建源；`check.sh` 的 `--rebuild-check` 需要 `tools/bs-build/node_modules`（未安装时显示 `[SKIP]`，CI 中会 `npm ci` 后完整校验）
 - **feed.xml / sitemap.xml 需手动更新**：`tools/build_feed.py` 从 `posts.json` 生成；`tools/build_sitemap.py` 只生成站内首页（外站的作品/文章链接不再进 sitemap）；`check.sh` 用 `--check` 校验它们是否最新
 - **JSON-LD 文章列表需手动同步**：`tools/sync_jsonld_posts.py` 从 `posts.json` 同步 `index.htm` 的 `BlogPosting` 条目，`check.sh` 会检查新文章是否已写入

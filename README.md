@@ -22,8 +22,9 @@
 - **深色模式为默认**：首次访问即深色，可切换主题并写入本地存储；深色下 Hero 与内容区以分隔线分层，不用纯色块拼接
 - **响应式布局**：桌面端主-侧栏，移动端单列；近期文章在手机上只列 5 篇，其余点「展开其余 N 篇」（按钮带 `aria-expanded` 状态）
 - **文章卡整卡可点**：卡片本身是链接，hover 时抬升，右侧「阅读全文 →」只是视觉提示；标题里的「系列名：主题」会把系列名拆成独立的 chip 标签
+- **近期项目**：`tools/fetch_projects.py` 从 GitHub 公开仓库 API 生成 `projects.json`，按最近推送时间展示项目卡片（语言、Star、更新时间）
 - **外链有出站提示**：侧栏「网际存在 / 常逛的社区」的每条外链带 ↗ 图标，统一 `target="_blank"` + `rel="noopener noreferrer"`
-- **完整 SEO**：OG / Twitter Card / JSON-LD（1 Person + 15 Books + BlogPosting）；首屏「最近更新」、作品、文章与社交图标由 `tools/build_content.py` 预渲染进 HTML，不执行 JS 的抓取器也能读到
+- **完整 SEO**：OG / Twitter Card / JSON-LD（1 Person + 15 Books + BlogPosting）；首屏「最近更新」、作品、文章、近期项目与社交图标由 `tools/build_content.py` 预渲染进 HTML，不执行 JS 的抓取器也能读到
 - **页面运行零构建**：纯静态 HTML + CSS + 原生 JavaScript，没有 webpack / vite 流水线；数据变更后用 Python 脚本刷新预渲染内容（仅维护 Bootstrap 裁剪时需要 node，见下）
 - **离线可访问**：Bootstrap、字体、图标全部本地化，无任何外部 CDN 依赖；Service Worker 缓存核心资源与封面，断网后仍可打开首页
 - **PWA 支持**：`site.webmanifest`（含 `any` / `maskable` 图标）+ 多尺寸 favicon / apple-touch-icon + Service Worker
@@ -46,6 +47,8 @@ homepages/
 ├── index.htm              # 主页面（head + SVG sprite + 主体）
 ├── books.json             # 15 部作品（5 原创 + 10 翻译）
 ├── posts.json             # 10 篇博客文章
+├── projects.json          # GitHub 近期项目（fetch_projects.py 生成）
+├── projects.schema.json
 ├── feed.xml               # Atom feed（由 posts.json 生成）
 ├── sitemap.xml            # 站点地图（build_sitemap.py 生成，只含站内首页）
 ├── site.webmanifest       # PWA 配置
@@ -82,7 +85,8 @@ homepages/
 │   └── fonts/             # noto-serif-sc-{400,700}.woff2
 └── tools/
     ├── fetch_posts.py     # 抓博客园 → posts.json
-    ├── build_content.py   # 把 books/posts/social JSON 预渲染进 index.htm（--check）
+    ├── fetch_projects.py  # 抓 GitHub 近期仓库 → projects.json
+    ├── build_content.py   # 把 books/posts/projects/social JSON 预渲染进 index.htm（--check）
     ├── play_owlman.py     # 综合校验（4 步）
     ├── build_feed.py      # 生成 feed.xml
     ├── build_sitemap.py   # 生成 sitemap.xml
@@ -141,6 +145,7 @@ bash tools/install-hook.sh
 | 任务 | 入口 |
 | --- | --- |
 | 同步博客园最新文章（含摘要） | `python tools/fetch_posts.py --summary` |
+| 同步 GitHub 近期项目 | `python tools/fetch_projects.py`（默认取最近 6 个，排除站点自身与 profile 仓库） |
 | 刷新首页预渲染内容 | `python tools/build_content.py`（`--check` 只校验不写入） |
 | 新增 / 修改一本书 | 编辑 `books.json` + 封面 WebP，再跑 `build_jsonld.py --update` 与 `build_content.py` |
 | 修改个人简介 / 技能 / 荣誉 | 直接编辑 `index.htm` 的 `#about` section |
@@ -162,7 +167,8 @@ bash tools/install-hook.sh
 | 脚本 | 作用 |
 | --- | --- |
 | `tools/fetch_posts.py` | 从博客园 `cnblogs.com/owlman/` 抓首页 10 篇，写 `posts.json` |
-| `tools/build_content.py` | 把 books/posts/social JSON 预渲染进 `index.htm`（`--check` 校验新鲜度） |
+| `tools/fetch_projects.py` | 从 GitHub 公开仓库 API 抓取近期项目，写 `projects.json`（`--limit` / `--exclude` / `--dry-run`） |
+| `tools/build_content.py` | 把 books/posts/projects/social JSON 预渲染进 `index.htm`（`--check` 校验新鲜度） |
 | `tools/play_owlman.py` | 综合校验：JSON Schema / 文件存在性 / sitemap 合规性 / 线上 Playwright 抓取 |
 | `tools/build_feed.py` | 从 `posts.json` 生成 `feed.xml`（Atom），`--check` 校验新鲜度 |
 | `tools/build_sitemap.py` | 生成 `sitemap.xml`（只收录站内 URL），`--check` 校验新鲜度 |
@@ -182,6 +188,9 @@ python tools/fetch_posts.py                    # 抓取首页 10 篇，直接覆
 python tools/fetch_posts.py --pages 2          # 抓前 2 页（按发布时间并集去重）
 python tools/fetch_posts.py --summary          # 同时抓取每篇正文摘要（较慢，~10-15s）
 python tools/fetch_posts.py --dry-run          # 只打印 JSON 到 stdout，不写文件
+
+python tools/fetch_projects.py                 # 抓取 GitHub 近期项目，写 projects.json
+python tools/fetch_projects.py --dry-run       # 只打印 JSON，不写文件
 
 python tools/play_owlman.py --fetch            # 先 fetch_posts 再做综合校验
 python tools/play_owlman.py --skip-live        # 只跑本地校验，不开浏览器
@@ -229,7 +238,8 @@ git push origin gh-pages
 ## 已知限制
 
 - **Bootstrap 是裁剪产物，加类前得先改构建源**：`vendor/bootstrap/` 由 `tools/bs-build/` 生成，新增 Bootstrap 工具类要补进 `bs.scss` 的 `$bs-keep-utilities` 再 `npm run build`；漏补会被 `check_bootstrap.py` 拦下（裁剪后也没有 `.btn` 基类，按钮统一用 `btn-accent` 系列）
-- **预渲染内容需刷新**：修改 `books.json` / `posts.json` / `data/social-links.json` 后要跑 `tools/build_content.py`，`check.sh` 会校验其新鲜度
+- **预渲染内容需刷新**：修改 `books.json` / `posts.json` / `projects.json` / `data/social-links.json` 后要跑 `tools/build_content.py`，`check.sh` 会校验其新鲜度
+- **GitHub 项目需手动同步**：`fetch_projects.py` 走 GitHub 公开 API，未设置 `GITHUB_TOKEN` 时每个 IP 每小时 60 次请求；它按 `pushed_at` 取最近 6 个非 fork、非归档仓库，默认排除 `homepages` 与 `owlman` 资料仓库
 - **字体会随内容漂移**：新增文章或修改 HTML 引入新的衬线文本字符时，需重跑 `tools/subset_font.py`（需要 Playwright + fonttools/brotli；脚本只统计实际用衬线字体的文本节点，并按 400 / 700 字重分别子集化）
 - **feed.xml / sitemap.xml 需手动重建**：抓取文章后跑 `build_feed.py`；`sitemap.xml` 只收录站内首页，书籍/文章的外链按 sitemap 协议不再写入
 - **文章摘要需额外请求**：`fetch_posts.py --summary` 会逐篇访问博客页面，10 篇约 10-15 秒
