@@ -963,10 +963,11 @@ html {
 }
 
 .project-card-name {
-    font-family: var(--font-mono);
-    font-size: 0.98rem;
-    font-weight: 600;
-    line-height: 1.45;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.2px;
     word-break: break-word;
 }
 
@@ -988,7 +989,7 @@ html {
     gap: 0.3rem 0.75rem;
     margin-top: 0.8rem;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     color: var(--tw-muted);
 }
 

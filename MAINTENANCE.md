@@ -397,7 +397,7 @@ Gmail 不在图标列表（已用文字邮箱地址 + 标签在联系区独立�
 4. **深色模式默认**：主题优先级为「localStorage 手动选择 > 系统 prefers-color-scheme > 深色」。首次访问若系统为浅色则直接浅色；用户手动切换后以手动选择为准（localStorage key：`owlman-theme`）。如需重置，清除 localStorage 即可。
 5. **GitHub Pages 部署**：gh-pages 分支，push 后自动部署。
 6. **CNAME 文件**：保持 apex `owlman.cn`（不要写 `www.`）；GitHub Pages 以 apex 为主域时会自动把 `www.owlman.cn` 301 重定向到 apex，并为 apex + www 签发证书。删除 CNAME 会导致域名失效。
-7. **CSS / JS 缓存与版本参数**：`index.htm` 引用 `css/style.css?v=...` 与 `js/main.js?v=...`，改样式或脚本后同步更新版本号（当前 `20261222b`），避免出现新 HTML 配旧 CSS 的错配；浏览器缓存异常时硬刷新（Ctrl+F5）或给页面加查询参数强制重载。
+7. **CSS / JS 缓存与版本参数**：`index.htm` 引用 `css/style.css?v=...` 与 `js/main.js?v=...`，改样式或脚本后同步更新版本号（当前 `20261222c`），避免出现新 HTML 配旧 CSS 的错配；浏览器缓存异常时硬刷新（Ctrl+F5）或给页面加查询参数强制重载。
 8. **联系区分隔线**：用 `border-top` 不用 `::before + position: absolute`（后者在 `inline-flex` 父元素中会出现 60% 宽度居中偏移问题）。
 9. **社交图标顺序**：社交图标只在 Hero 渲染一处（`#hero-social`），数据源是 `data/social-links.json`，改完跑 `python tools/build_content.py`；侧栏「网际存在」是手写文字链接，若新增社交账号两处都要补。两处顺序目前不同：Hero 按使用频率（推特 → GitHub → QQ 邮箱 → 豆瓣 → Facebook → RSS），侧栏按内容价值（推特 → 豆瓣 → 博客园 → GitHub）。侧栏「分享本页」区块与 `initShareLinks()` 已于 2026-12 移除，页面不再提供分享入口。
 10. **`tools/check.sh` 跳过项**：未安装 `jsonschema` 时，schema 校验会显示 `[SKIP]`；未安装 `tools/bs-build/node_modules` 时，Bootstrap 产物哈希校验也会显示 `[SKIP]`（CI 会完整安装）。新工作区先 `pip install -r requirements-dev.txt`、必要时 `cd tools/bs-build && npm ci` 再跑 `check.sh` 才能完整生效。
